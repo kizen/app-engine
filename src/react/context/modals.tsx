@@ -12,6 +12,8 @@ import {
 import type {
   CreateRecordModalQueue,
   CreateRelatedRecordModalQueue,
+  LogActivityModalQueue,
+  LogActivityModalRecord,
   ModalCancelEventSource,
   ModalConfig,
   ModalQueue,
@@ -34,8 +36,14 @@ interface ModalsContextValue {
     relatedEntityId: string,
     cb: (result: UnknownJSON) => void,
   ) => void;
+  showLogActivityModal: (
+    activityId: string,
+    record: LogActivityModalRecord | undefined,
+    cb: (result: UnknownJSON) => void,
+  ) => void;
   onCreateRecordComplete: (result: UnknownJSON) => void;
   onCreateRelatedRecordComplete: (result: UnknownJSON) => void;
+  onLogActivityComplete: (result: UnknownJSON) => void;
   closeCurrentModal: OnCloseModalFn;
 }
 
@@ -48,6 +56,8 @@ export interface ExposedModals {
   };
   handleCreateRecordComplete: (result: UnknownJSON) => void;
   handleCreateRelatedRecordComplete: (result: UnknownJSON) => void;
+  handleShowLogActivityModal: ModalsContextValue['showLogActivityModal'];
+  handleLogActivityComplete: (result: UnknownJSON) => void;
   closeCurrentModal: OnCloseModalFn;
   showCreateRecordModal: boolean;
   createRecordModalObjectId: string;
@@ -56,6 +66,9 @@ export interface ExposedModals {
   pluginApiName: string;
   createRelatedRecordModalObjectId: string;
   createRelatedRecordModalRelatedEntityId: string;
+  showLogActivityModal: boolean;
+  logActivityModalActivityId: string;
+  logActivityModalRecord: LogActivityModalRecord | undefined;
 }
 
 export interface ModalWrapperContextArgs {
@@ -81,6 +94,7 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
   const [createRecordModalQueue, setCreateRecordModalQueue] = useState<CreateRecordModalQueue>([]);
   const [createRelatedRecordModalQueue, setCreateRelatedRecordModalQueue] =
     useState<CreateRelatedRecordModalQueue>([]);
+  const [logActivityModalQueue, setLogActivityModalQueue] = useState<LogActivityModalQueue>([]);
 
   const configRef = useRef<ModalConfig | undefined>(undefined);
   const cbRef = useRef<((...args: unknown[]) => void) | undefined>(undefined);
@@ -120,6 +134,29 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
     },
     [createRelatedRecordModalQueue],
   );
+
+  // Mirrors the queue so completing reads the live head, not a render's copy
+  const logActivityQueueRef = useRef<LogActivityModalQueue>([]);
+
+  const handleShowLogActivityModal = useCallback(
+    (
+      activityId: string,
+      record: LogActivityModalRecord | undefined,
+      cb: (result: UnknownJSON) => void,
+    ) => {
+      logActivityQueueRef.current = [...logActivityQueueRef.current, { activityId, record, cb }];
+      setLogActivityModalQueue(logActivityQueueRef.current);
+    },
+    [],
+  );
+
+  const handleLogActivityComplete = useCallback((result: UnknownJSON) => {
+    const [current, ...rest] = logActivityQueueRef.current;
+    if (!current) return;
+    logActivityQueueRef.current = rest;
+    setLogActivityModalQueue(rest);
+    current.cb(result);
+  }, []);
 
   useEffect(() => {
     if (modalQueue.length > 0 && !showing) {
@@ -184,6 +221,8 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
         showCreateRelatedRecordModal: handleShowCreateRelatedRecordModal,
         onCreateRecordComplete: handleCreateRecordComplete,
         onCreateRelatedRecordComplete: handleCreateRelatedRecordComplete,
+        showLogActivityModal: handleShowLogActivityModal,
+        onLogActivityComplete: handleLogActivityComplete,
         closeCurrentModal,
       }}
     >
@@ -196,6 +235,8 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
         derivedModalState,
         handleCreateRecordComplete,
         handleCreateRelatedRecordComplete,
+        handleShowLogActivityModal,
+        handleLogActivityComplete,
         closeCurrentModal,
         showCreateRecordModal: createRecordModalQueue.length > 0,
         createRecordModalObjectId: createRecordModalQueue[0]?.objectId ?? '',
@@ -203,6 +244,9 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
         createRelatedRecordModalObjectId: createRelatedRecordModalQueue[0]?.objectId ?? '',
         createRelatedRecordModalRelatedEntityId:
           createRelatedRecordModalQueue[0]?.relatedEntityId ?? '',
+        showLogActivityModal: logActivityModalQueue.length > 0,
+        logActivityModalActivityId: logActivityModalQueue[0]?.activityId ?? '',
+        logActivityModalRecord: logActivityModalQueue[0]?.record,
       })}
     </ModalsContext.Provider>
   );

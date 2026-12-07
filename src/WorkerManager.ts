@@ -33,6 +33,7 @@ import type {
   OnShowToastFn,
   OpenCreateRecordModalRequestEvent,
   OpenCreateRelatedRecordModalRequestEvent,
+  OpenLogActivityModalRequestEvent,
   OpenWindowEvent,
   PostFormDataRequestEvent,
   PromptRequestEvent,
@@ -61,6 +62,7 @@ import type {
   OnCloseModalFn,
   OnShowCreateRecordModalFn,
   OnShowCreateRelatedRecordModalFn,
+  OnShowLogActivityModalFn,
   OnShowModalFn,
   ShowViewInModalOptions,
 } from './types/modals.js';
@@ -123,6 +125,7 @@ export class WorkerManager {
   private onCloseModal?: OnCloseModalFn | undefined;
   private onShowCreateRecordModal?: OnShowCreateRecordModalFn | undefined;
   private onShowCreateRelatedRecordModal?: OnShowCreateRelatedRecordModalFn | undefined;
+  private onShowLogActivityModal?: OnShowLogActivityModalFn | undefined;
   private onReleaseBlockingScript?: WorkerContextArgs['onReleaseBlockingScript'];
   private pluginApiName: string;
   private onNetworkError?: OnNetworkErrorFn | undefined;
@@ -157,6 +160,7 @@ export class WorkerManager {
     onCloseModal?: OnCloseModalFn | undefined;
     onShowCreateRecordModal: OnShowCreateRecordModalFn | undefined;
     onShowCreateRelatedRecordModal: OnShowCreateRelatedRecordModalFn | undefined;
+    onShowLogActivityModal?: OnShowLogActivityModalFn | undefined;
     onNetworkError?: OnNetworkErrorFn | undefined;
     onNetworkRequest?: OnNetworkRequestFn | undefined;
     invalidateCache?: InvalidateCacheFn | undefined;
@@ -187,6 +191,7 @@ export class WorkerManager {
     this.onCloseModal = args.onCloseModal;
     this.onShowCreateRecordModal = args.onShowCreateRecordModal;
     this.onShowCreateRelatedRecordModal = args.onShowCreateRelatedRecordModal;
+    this.onShowLogActivityModal = args.onShowLogActivityModal;
     this.onNetworkError = args.onNetworkError;
     this.onNetworkRequest = args.onNetworkRequest;
     this.invalidateCache = args.invalidateCache;
@@ -404,6 +409,17 @@ export class WorkerManager {
           consideredEvent.id,
           consideredEvent.objectId,
           consideredEvent.relatedEntityId,
+        );
+
+        return;
+      }
+      case ACTIONS.OPEN_LOG_ACTIVITY_MODAL_REQUEST: {
+        const consideredEvent = event as OpenLogActivityModalRequestEvent;
+
+        this.handleLogActivityRequest(
+          consideredEvent.id,
+          consideredEvent.activityId,
+          consideredEvent.record,
         );
 
         return;
@@ -753,8 +769,40 @@ export class WorkerManager {
     objectId: string,
     relatedEntityId: string,
   ): void => {
-    this.onShowCreateRelatedRecordModal?.(objectId, relatedEntityId, (result) => {
+    if (!this.onShowCreateRelatedRecordModal) {
       this.postMessage(RESPONSES.CREATE_RELATED_RECORD_RESPONSE, {
+        id: promiseId,
+        error:
+          'openCreateRelatedRecordModal needs a record. It is only available on record detail surfaces.',
+      });
+
+      return;
+    }
+
+    this.onShowCreateRelatedRecordModal(objectId, relatedEntityId, (result) => {
+      this.postMessage(RESPONSES.CREATE_RELATED_RECORD_RESPONSE, {
+        id: promiseId,
+        data: result,
+      });
+    });
+  };
+
+  private handleLogActivityRequest = (
+    promiseId: string,
+    activityId: string,
+    record: OpenLogActivityModalRequestEvent['record'],
+  ): void => {
+    if (!this.onShowLogActivityModal) {
+      this.postMessage(RESPONSES.LOG_ACTIVITY_RESPONSE, {
+        id: promiseId,
+        error: 'openLogActivityModal is not supported on this surface',
+      });
+
+      return;
+    }
+
+    this.onShowLogActivityModal(activityId, record, (result) => {
+      this.postMessage(RESPONSES.LOG_ACTIVITY_RESPONSE, {
         id: promiseId,
         data: result,
       });

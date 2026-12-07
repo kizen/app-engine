@@ -26,6 +26,9 @@ import type {
   LaunchCodingAssistantFn,
   OpenCreateRecordFn,
   OpenCreateRelatedRecordFn,
+  OpenLogActivityFn,
+  LogActivityRecord,
+  LogActivityResult,
   PostFormDataFn,
   PromptFn,
   RefreshEntityFn,
@@ -127,6 +130,7 @@ export class BaseWorkerContext {
   private refreshEntityHandler: RefreshEntityFn;
   private openCreateRecordHandler: OpenCreateRecordFn;
   private openCreateRelatedRecordHandler: OpenCreateRelatedRecordFn;
+  private openLogActivityHandler: OpenLogActivityFn;
   private completeSetupHandler: CompleteSetupFn;
   private launchCodingAssistantHandler: LaunchCodingAssistantFn;
   protected runnerType: 'base' | 'floatingFrame' | 'recordDetail';
@@ -154,6 +158,7 @@ export class BaseWorkerContext {
     refreshEntity,
     openCreateRecord,
     openCreateRelatedRecord,
+    openLogActivity,
     pluginApiName,
     dynamicPrompt,
     showViewInModal,
@@ -189,6 +194,7 @@ export class BaseWorkerContext {
     this.refreshEntityHandler = refreshEntity;
     this.openCreateRecordHandler = openCreateRecord;
     this.openCreateRelatedRecordHandler = openCreateRelatedRecord;
+    this.openLogActivityHandler = openLogActivity;
     this.runnerType = 'base';
     this.pluginApiName = pluginApiName;
     this.dynamicPromptHandler = dynamicPrompt;
@@ -690,6 +696,13 @@ export class BaseWorkerContext {
     relatedEntityId: string,
   ): Promise<unknown> {
     return this.openCreateRelatedRecordHandler(objectId, relatedEntityId);
+  }
+
+  public async openLogActivityModal(
+    activityId: string,
+    record?: LogActivityRecord,
+  ): Promise<LogActivityResult> {
+    return this.openLogActivityHandler(activityId, record);
   }
 
   public showToast(message: string, toastOptions: ShowToastOptions): void {

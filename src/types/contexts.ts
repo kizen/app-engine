@@ -20,6 +20,7 @@ import type {
   PutReturnValue,
 } from './request.js';
 import type { WorkerPromise } from '../workers/WorkerPromise.js';
+import type { LogActivityModalRecord } from './modals.js';
 import type { INDICATOR_TYPE } from '../communication/constants.js';
 
 export interface ErrorResponse {
@@ -147,6 +148,23 @@ export type CurriedOpenCreateRelatedRecordFn = (
   promises: WorkerPromise,
 ) => OpenCreateRelatedRecordFn;
 
+export type LogActivityRecord = LogActivityModalRecord;
+
+export interface LogActivityResult {
+  canceled: boolean;
+  activity: unknown;
+}
+
+export type OpenLogActivityFn = (
+  activityId: string,
+  record?: LogActivityRecord,
+) => Promise<LogActivityResult>;
+
+export type CurriedOpenLogActivityFn = (
+  instance: Instance,
+  promises: WorkerPromise,
+) => OpenLogActivityFn;
+
 export interface WorkerContextArgs {
   user: PartialUser;
   teamMember: PartialTeamMember;
@@ -173,6 +191,7 @@ export interface WorkerContextArgs {
   refreshEntity: RefreshEntityFn;
   openCreateRecord: OpenCreateRecordFn;
   openCreateRelatedRecord: OpenCreateRelatedRecordFn;
+  openLogActivity: OpenLogActivityFn;
   pluginApiName: string;
   location: PartialLocation;
   showViewInModal: ShowViewInModalFn;

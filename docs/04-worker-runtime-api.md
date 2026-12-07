@@ -904,9 +904,9 @@ this.closeModal({ formData: this.args.formData }, false);
 openCreateRecordModal(objectId: string): Promise<unknown>
 ```
 
-Opens the native Kizen "create record" UI for an object and resolves with the created-record
-payload from the host. Wired only on record-detail and floating-frame surfaces; on generic and
-calendar surfaces the host handler is a no-op.
+Opens the native Kizen "create record" UI for an object and resolves `{canceled, entity}` when it
+closes (`entity` is `null` when canceled). Works everywhere except calendar source scripts, which
+reject the call.
 
 ### `this.openCreateRelatedRecordModal(objectId, relatedEntityId)`
 
@@ -915,7 +915,42 @@ openCreateRelatedRecordModal(objectId: string, relatedEntityId: string): Promise
 ```
 
 Same, pre-linked to an existing record — the native path a relationship-add override falls
-back to.
+back to. Works in record-detail scripts, floating frames, and blocks on a record detail page. On
+app pages, toolbar items, and blocks anywhere else it rejects with an error saying it needs a
+record. Calendar source scripts reject the call.
+
+### `this.openLogActivityModal(activityId, record?)`
+
+```ts
+openLogActivityModal(
+  activityId: string,
+  record?: { entityId: string; objectId: string },
+): Promise<{ canceled: boolean; activity: unknown | null }>
+```
+
+Opens Kizen's native Log Activity modal for an activity and resolves when it closes:
+
+- `canceled` — `true` when the user closed the modal without logging.
+- `activity` — the logged activity, or `null` when canceled.
+
+`record` is optional. When passed, the modal opens with that record already linked, and if that
+record is on screen its timeline and data refresh after logging. In record-detail scripts and
+blocks on a record detail page it defaults to the current record, same as logging natively.
+
+Works in record-detail scripts, floating frames, app pages, and blocks. Calendar source scripts
+reject the call. Disabled, deleted, or no-access activities show the user the same toast as the
+native flow, and the call resolves as canceled. On a record detail page with unsaved changes the
+user gets the native save/discard prompt first. Logging from a plugin fires Activity Logged
+automations the same as logging natively.
+
+```js
+// A homepage block "Log Call" button
+const { canceled, activity } = await this.openLogActivityModal(callActivityId);
+if (!canceled) this.showToast(`Logged ${activity.id}`);
+
+// A record detail block: logs against the record it's on
+await this.openLogActivityModal(followUpActivityId);
+```
 
 ---
 
@@ -1516,7 +1551,7 @@ Calendar `calendars` and `events` scripts run in a restricted context. These met
 fail with **"not supported in calendar source scripts"** when called:
 
 `uploadFile`, `installThirdPartyScript`, `refreshEntityForId`, `openCreateRecordModal`,
-`openCreateRelatedRecordModal`, `showViewInModal`, `completeSetup` all return a **rejected
+`openCreateRelatedRecordModal`, `openLogActivityModal`, `showViewInModal`, `completeSetup` all return a **rejected
 promise**, so an un-awaited call fails silently. `closeModal` alone throws synchronously.
 
 Either way it happens at **call time**, not parse time — a calendar script that touches one of

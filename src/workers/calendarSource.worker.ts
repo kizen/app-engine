@@ -65,6 +65,7 @@ self.onmessage = async (e: MessageEvent<string>) => {
       refreshEntity: notAllowed('refreshEntity'),
       openCreateRecord: notAllowed('openCreateRecord'),
       openCreateRelatedRecord: notAllowed('openCreateRelatedRecord'),
+      openLogActivity: notAllowed('openLogActivityModal'),
       showViewInModal: notAllowed('showViewInModal'),
       closeModal: notAllowedVoid('closeModal'),
       completeSetup: notAllowed('completeSetup'),

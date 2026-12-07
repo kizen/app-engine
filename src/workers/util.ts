@@ -33,6 +33,8 @@ import type {
   CurriedLaunchCodingAssistantFn,
   CurriedOpenCreateRecordFn,
   CurriedOpenCreateRelatedRecordFn,
+  CurriedOpenLogActivityFn,
+  LogActivityResult,
   CurriedPostFormDataFn,
   CurriedPromptFn,
   CurriedRefreshEntityFn,
@@ -42,6 +44,7 @@ import type {
   CompleteSetupResponsePayload,
   CreateRecordResponsePayload,
   CreateRelatedRecordResponsePayload,
+  LogActivityResponsePayload,
   InstallThirdPartyScriptResponsePayload,
   LaunchCodingAssistantResponsePayload,
   PostFormDataResponsePayload,
@@ -449,6 +452,46 @@ export const openCreateRelatedRecordHandler: CurriedOpenCreateRelatedRecordFn =
     });
   };
 
+export const openLogActivityHandler: CurriedOpenLogActivityFn =
+  (instance, promises) => (activityId, record) => {
+    return new Promise<LogActivityResult>((resolve, reject) => {
+      if (typeof activityId !== 'string' || !activityId) {
+        reject(new TypeError('openLogActivityModal requires an activityId'));
+
+        return;
+      }
+
+      // Plugin code is untyped, so check the shape at runtime
+      const candidate = record as
+        | Partial<Record<'entityId' | 'objectId', unknown>>
+        | null
+        | undefined;
+      if (
+        record !== undefined &&
+        (typeof candidate?.entityId !== 'string' ||
+          !candidate.entityId ||
+          typeof candidate.objectId !== 'string' ||
+          !candidate.objectId)
+      ) {
+        reject(new TypeError('openLogActivityModal record requires an entityId and objectId'));
+
+        return;
+      }
+
+      const id = promises.register(resolve as (value: unknown) => void, reject);
+      instance.postMessage(
+        JSON.stringify({
+          action: ACTIONS.OPEN_LOG_ACTIVITY_MODAL_REQUEST,
+          id,
+          activityId,
+          ...(record !== undefined && {
+            record: { entityId: record.entityId, objectId: record.objectId },
+          }),
+        }),
+      );
+    });
+  };
+
 export const handleCommonResponse = (
   action: string,
   e: MessageEvent<string>,
@@ -541,8 +584,23 @@ export const handleCommonResponse = (
     }
 
     case RESPONSES.CREATE_RELATED_RECORD_RESPONSE: {
-      const { id, data } = JSON.parse(e.data) as CreateRelatedRecordResponsePayload;
-      promises.resolve(id, data);
+      const { id, data, error } = JSON.parse(e.data) as CreateRelatedRecordResponsePayload;
+      if (error) {
+        promises.reject(id, new Error(error));
+      } else {
+        promises.resolve(id, data);
+      }
+
+      break;
+    }
+
+    case RESPONSES.LOG_ACTIVITY_RESPONSE: {
+      const { id, data, error } = JSON.parse(e.data) as LogActivityResponsePayload;
+      if (error) {
+        promises.reject(id, new Error(error));
+      } else {
+        promises.resolve(id, data);
+      }
 
       break;
     }

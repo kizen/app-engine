@@ -471,7 +471,11 @@ Kizen APIs work in these callbacks too — build proxy URLs by hand (`/external-
 
 ### `this.openCreateRecordModal(objectId)` / `this.openCreateRelatedRecordModal(objectId, relatedEntityId)`
 
-Open Kizen's own native create-record modal (queued through the same single modal slot) and resolve with the created-record payload. Only record-detail and floating-frame contexts have the related-record variant fully wired. Signature details and context availability: [04 — worker runtime API](04-worker-runtime-api.md).
+Open Kizen's own native create-record modal and resolve `{canceled, entity}`. `openCreateRecordModal` works everywhere except calendar sources. The related-record variant needs a record: record-detail scripts, floating frames, and blocks on a record detail page; elsewhere it rejects. Signature details and context availability: [04 — worker runtime API](04-worker-runtime-api.md).
+
+### `this.openLogActivityModal(activityId, record?)`
+
+Open Kizen's native Log Activity modal for an activity and resolve `{canceled, activity}` when it closes. Pass `record` (`{entityId, objectId}`) to pre-link a record; on record detail it defaults to the current record. Signature and availability: [04 — worker runtime API](04-worker-runtime-api.md#thisopenlogactivitymodalactivityid-record).
 
 ### The `{canceled: true}` ambiguity
 

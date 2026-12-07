@@ -54,8 +54,13 @@ export const useFloatingFrameCustomScript = ({
     onCompleteSetup,
   } = useAppState();
 
-  const { showModal, showCreateRecordModal, showCreateRelatedRecordModal, closeCurrentModal } =
-    useModals();
+  const {
+    showModal,
+    showCreateRecordModal,
+    showCreateRelatedRecordModal,
+    showLogActivityModal,
+    closeCurrentModal,
+  } = useModals();
 
   const { sendException } = useMonitoring();
 
@@ -153,6 +158,7 @@ export const useFloatingFrameCustomScript = ({
         onCloseModal: closeCurrentModal,
         onShowCreateRecordModal: showCreateRecordModal,
         onShowCreateRelatedRecordModal: showCreateRelatedRecordModal,
+        onShowLogActivityModal: showLogActivityModal,
         appPath,
         onNetworkRequest: performRequest,
         createFileId,
@@ -198,6 +204,7 @@ export const useFloatingFrameCustomScript = ({
       showModal,
       showCreateRecordModal,
       showCreateRelatedRecordModal,
+      showLogActivityModal,
       performRequest,
       appPath,
       createFileId,

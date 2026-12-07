@@ -18,6 +18,7 @@ export const ACTIONS = {
   SHOW_HEADER: 'showheader',
   OPEN_CREATE_RECORD_MODAL_REQUEST: 'opencreaterecordmodal:request',
   OPEN_CREATE_RELATED_RECORD_MODAL_REQUEST: 'opencreaterelatedrecordmodal:request',
+  OPEN_LOG_ACTIVITY_MODAL_REQUEST: 'openlogactivitymodal:request',
   SHOW_TOAST: 'showtoast',
   CLEAR_TOASTS: 'cleartoasts',
   REFRESH_TIMELINE: 'refreshtimeline',
@@ -51,6 +52,7 @@ export const RESPONSES = {
   REFRESH_ENTITY_RESPONSE: 'refreshentity:response',
   CREATE_RECORD_RESPONSE: 'createrecord:response',
   CREATE_RELATED_RECORD_RESPONSE: 'createrelatedrecord:response',
+  LOG_ACTIVITY_RESPONSE: 'logactivity:response',
   COMPLETE_SETUP_RESPONSE: 'completesetup:response',
   LAUNCH_CODING_ASSISTANT_RESPONSE: 'launchcodingassistant:response',
 };
