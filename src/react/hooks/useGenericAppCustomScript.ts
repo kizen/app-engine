@@ -155,10 +155,12 @@ export const useGenericAppCustomScript = ({
         onShowCreateRecordModal: showCreateRecordModal,
         onShowCreateRelatedRecordModal: recordEntityId ? showCreateRelatedRecordModal : undefined,
         onShowLogActivityModal: (activityId, logRecord, cb) => {
-          showLogActivityModal(activityId, logRecord ?? defaultRecord, cb);
+          // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
+          return showLogActivityModal(activityId, logRecord ?? defaultRecord, cb);
         },
         onShowScheduleActivityModal: (activityId, scheduleRecord, cb) => {
-          showScheduleActivityModal(activityId, scheduleRecord ?? defaultRecord, cb);
+          // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
+          return showScheduleActivityModal(activityId, scheduleRecord ?? defaultRecord, cb);
         },
         appPath,
         onNetworkRequest: performRequest,

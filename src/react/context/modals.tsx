@@ -149,30 +149,25 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
     [createRelatedRecordModalQueue],
   );
 
-  // Mirrors the queue so completing reads the live head, not a render's copy
-  const logActivityQueueRef = useRef<LogActivityModalQueue>([]);
-
   const handleShowLogActivityModal = useCallback(
     (
       activityId: string,
       record: LogActivityModalRecord | undefined,
       cb: (result: UnknownJSON) => void,
     ) => {
-      logActivityQueueRef.current = [...logActivityQueueRef.current, { activityId, record, cb }];
-      setLogActivityModalQueue(logActivityQueueRef.current);
+      setLogActivityModalQueue((prev) => [...prev, { activityId, record, cb }]);
     },
     [],
   );
 
-  const handleLogActivityComplete = useCallback((result: UnknownJSON) => {
-    const [current, ...rest] = logActivityQueueRef.current;
-    if (!current) return;
-    logActivityQueueRef.current = rest;
-    setLogActivityModalQueue(rest);
-    current.cb(result);
-  }, []);
-
-  const scheduleActivityQueueRef = useRef<ScheduleActivityModalQueue>([]);
+  const handleLogActivityComplete = useCallback(
+    (result: UnknownJSON) => {
+      const current = logActivityModalQueue[0];
+      current?.cb(result);
+      setLogActivityModalQueue((prev) => prev.slice(1));
+    },
+    [logActivityModalQueue],
+  );
 
   const handleShowScheduleActivityModal = useCallback(
     (
@@ -180,22 +175,19 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
       record: LogActivityModalRecord | undefined,
       cb: (result: UnknownJSON) => void,
     ) => {
-      scheduleActivityQueueRef.current = [
-        ...scheduleActivityQueueRef.current,
-        { activityId, record, cb },
-      ];
-      setScheduleActivityModalQueue(scheduleActivityQueueRef.current);
+      setScheduleActivityModalQueue((prev) => [...prev, { activityId, record, cb }]);
     },
     [],
   );
 
-  const handleScheduleActivityComplete = useCallback((result: UnknownJSON) => {
-    const [current, ...rest] = scheduleActivityQueueRef.current;
-    if (!current) return;
-    scheduleActivityQueueRef.current = rest;
-    setScheduleActivityModalQueue(rest);
-    current.cb(result);
-  }, []);
+  const handleScheduleActivityComplete = useCallback(
+    (result: UnknownJSON) => {
+      const current = scheduleActivityModalQueue[0];
+      current?.cb(result);
+      setScheduleActivityModalQueue((prev) => prev.slice(1));
+    },
+    [scheduleActivityModalQueue],
+  );
 
   useEffect(() => {
     if (modalQueue.length > 0 && !showing) {
