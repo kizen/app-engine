@@ -12,6 +12,7 @@ import type {
   OnShowCreateRecordModalFn,
   OnShowCreateRelatedRecordModalFn,
   OnShowLogActivityModalFn,
+  OnShowScheduleActivityModalFn,
   LogActivityModalRecord,
   OnShowModalFn,
   ModalConfig,
@@ -89,6 +90,7 @@ export interface RunScriptOptions {
   // Leave undefined on surfaces with no record to relate to; the call then rejects
   onShowCreateRelatedRecordModal: OnShowCreateRelatedRecordModalFn | undefined;
   onShowLogActivityModal?: OnShowLogActivityModalFn | undefined;
+  onShowScheduleActivityModal?: OnShowScheduleActivityModalFn | undefined;
   onCloseModal?: OnCloseModalFn;
   onNetworkError?: OnNetworkErrorFn;
   scriptBody: WorkerContextArgs['scriptBody'];
@@ -234,6 +236,12 @@ export interface OpenLogActivityModalRequestEvent extends BaseEvent {
   record?: LogActivityModalRecord;
 }
 
+export interface OpenScheduleActivityModalRequestEvent extends BaseEvent {
+  id: string;
+  activityId?: string;
+  record?: LogActivityModalRecord;
+}
+
 export interface ShowToastEvent extends BaseEvent {
   message: string;
   toastOptions?: ShowToastOptions;
@@ -339,6 +347,7 @@ export type MessageEventData =
   | OpenCreateRecordModalRequestEvent
   | OpenCreateRelatedRecordModalRequestEvent
   | OpenLogActivityModalRequestEvent
+  | OpenScheduleActivityModalRequestEvent
   | ShowToastEvent
   | LaunchCodingAssistantRequestEvent
   | RefreshTimelineEvent

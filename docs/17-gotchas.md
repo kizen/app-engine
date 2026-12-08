@@ -938,7 +938,7 @@ See also: [18-recipes.md](18-recipes.md) for end-to-end worked examples,
 
 - **The calendar worker blocks UI-ish APIs at CALL time, not parse time.**
   `uploadFile`, `installThirdPartyScript`, `refreshEntityForId`, `openCreateRecordModal`,
-  `openCreateRelatedRecordModal`, `openLogActivityModal`, `showViewInModal`, `completeSetup` all **reject** with "not
+  `openCreateRelatedRecordModal`, `openLogActivityModal`, `openScheduleActivityModal`, `showViewInModal`, `completeSetup` all **reject** with "not
   supported in calendar source scripts" — so an un-awaited call fails silently. `closeModal` alone
   throws synchronously. `prompt`/`dynamicPrompt` remain available. → [12-routes-calendars-adornments-settings.md](12-routes-calendars-adornments-settings.md)
 

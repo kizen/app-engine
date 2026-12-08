@@ -952,6 +952,38 @@ if (!canceled) this.showToast(`Logged ${activity.id}`);
 await this.openLogActivityModal(followUpActivityId);
 ```
 
+### `this.openScheduleActivityModal(activityId?, record?)`
+
+```ts
+openScheduleActivityModal(
+  activityId?: string,
+  record?: { entityId: string; objectId: string },
+): Promise<{ canceled: boolean; scheduledActivity: unknown | null }>
+```
+
+Opens Kizen's native Schedule Activity modal and resolves when it closes:
+
+- `canceled` — `true` when the user closed the modal without scheduling.
+- `scheduledActivity` — the scheduled activity, or `null` when canceled.
+
+`activityId` is optional. When passed, the modal opens with that activity already chosen; the user
+can still pick another. Omit it (or pass `undefined`) to let the user choose. `record` works the
+same as in `openLogActivityModal`: it pre-links that record, and in record-detail scripts and
+blocks on a record detail page it defaults to the current record.
+
+Works in record-detail scripts, floating frames, app pages, and blocks. Calendar source scripts
+reject the call. Disabled, deleted, or no-access activities show the user the same toast as the
+native flow, and the call resolves as canceled. The record's scheduled activities and timeline
+refresh after scheduling.
+
+```js
+// A homepage block "Schedule Follow-up" button, user picks the activity
+const { canceled, scheduledActivity } = await this.openScheduleActivityModal();
+
+// A record detail block: schedules a known activity against the record it's on
+await this.openScheduleActivityModal(followUpActivityId);
+```
+
 ---
 
 ## 8. Output (signatures)
@@ -1551,7 +1583,7 @@ Calendar `calendars` and `events` scripts run in a restricted context. These met
 fail with **"not supported in calendar source scripts"** when called:
 
 `uploadFile`, `installThirdPartyScript`, `refreshEntityForId`, `openCreateRecordModal`,
-`openCreateRelatedRecordModal`, `openLogActivityModal`, `showViewInModal`, `completeSetup` all return a **rejected
+`openCreateRelatedRecordModal`, `openLogActivityModal`, `openScheduleActivityModal`, `showViewInModal`, `completeSetup` all return a **rejected
 promise**, so an un-awaited call fails silently. `closeModal` alone throws synchronously.
 
 Either way it happens at **call time**, not parse time — a calendar script that touches one of

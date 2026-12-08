@@ -34,6 +34,7 @@ import type {
   OpenCreateRecordModalRequestEvent,
   OpenCreateRelatedRecordModalRequestEvent,
   OpenLogActivityModalRequestEvent,
+  OpenScheduleActivityModalRequestEvent,
   OpenWindowEvent,
   PostFormDataRequestEvent,
   PromptRequestEvent,
@@ -63,6 +64,7 @@ import type {
   OnShowCreateRecordModalFn,
   OnShowCreateRelatedRecordModalFn,
   OnShowLogActivityModalFn,
+  OnShowScheduleActivityModalFn,
   OnShowModalFn,
   ShowViewInModalOptions,
 } from './types/modals.js';
@@ -126,6 +128,7 @@ export class WorkerManager {
   private onShowCreateRecordModal?: OnShowCreateRecordModalFn | undefined;
   private onShowCreateRelatedRecordModal?: OnShowCreateRelatedRecordModalFn | undefined;
   private onShowLogActivityModal?: OnShowLogActivityModalFn | undefined;
+  private onShowScheduleActivityModal?: OnShowScheduleActivityModalFn | undefined;
   private onReleaseBlockingScript?: WorkerContextArgs['onReleaseBlockingScript'];
   private pluginApiName: string;
   private onNetworkError?: OnNetworkErrorFn | undefined;
@@ -161,6 +164,7 @@ export class WorkerManager {
     onShowCreateRecordModal: OnShowCreateRecordModalFn | undefined;
     onShowCreateRelatedRecordModal: OnShowCreateRelatedRecordModalFn | undefined;
     onShowLogActivityModal?: OnShowLogActivityModalFn | undefined;
+    onShowScheduleActivityModal?: OnShowScheduleActivityModalFn | undefined;
     onNetworkError?: OnNetworkErrorFn | undefined;
     onNetworkRequest?: OnNetworkRequestFn | undefined;
     invalidateCache?: InvalidateCacheFn | undefined;
@@ -192,6 +196,7 @@ export class WorkerManager {
     this.onShowCreateRecordModal = args.onShowCreateRecordModal;
     this.onShowCreateRelatedRecordModal = args.onShowCreateRelatedRecordModal;
     this.onShowLogActivityModal = args.onShowLogActivityModal;
+    this.onShowScheduleActivityModal = args.onShowScheduleActivityModal;
     this.onNetworkError = args.onNetworkError;
     this.onNetworkRequest = args.onNetworkRequest;
     this.invalidateCache = args.invalidateCache;
@@ -417,6 +422,17 @@ export class WorkerManager {
         const consideredEvent = event as OpenLogActivityModalRequestEvent;
 
         this.handleLogActivityRequest(
+          consideredEvent.id,
+          consideredEvent.activityId,
+          consideredEvent.record,
+        );
+
+        return;
+      }
+      case ACTIONS.OPEN_SCHEDULE_ACTIVITY_MODAL_REQUEST: {
+        const consideredEvent = event as OpenScheduleActivityModalRequestEvent;
+
+        this.handleScheduleActivityRequest(
           consideredEvent.id,
           consideredEvent.activityId,
           consideredEvent.record,
@@ -803,6 +819,28 @@ export class WorkerManager {
 
     this.onShowLogActivityModal(activityId, record, (result) => {
       this.postMessage(RESPONSES.LOG_ACTIVITY_RESPONSE, {
+        id: promiseId,
+        data: result,
+      });
+    });
+  };
+
+  private handleScheduleActivityRequest = (
+    promiseId: string,
+    activityId: string | undefined,
+    record: OpenScheduleActivityModalRequestEvent['record'],
+  ): void => {
+    if (!this.onShowScheduleActivityModal) {
+      this.postMessage(RESPONSES.SCHEDULE_ACTIVITY_RESPONSE, {
+        id: promiseId,
+        error: 'openScheduleActivityModal is not supported on this surface',
+      });
+
+      return;
+    }
+
+    this.onShowScheduleActivityModal(activityId, record, (result) => {
+      this.postMessage(RESPONSES.SCHEDULE_ACTIVITY_RESPONSE, {
         id: promiseId,
         data: result,
       });

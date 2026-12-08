@@ -24,7 +24,8 @@ interface UseGenericPluginCustomScriptProps {
   scriptUIRef?: WorkerContextArgs['scriptUIRef'];
   plugin?: GenericPluginConfig | undefined;
   // The record the surface is showing (e.g. a record detail block). Enables
-  // `openCreateRelatedRecordModal` and is the default `openLogActivityModal` record.
+  // `openCreateRelatedRecordModal` and is the default `openLogActivityModal` and
+  // `openScheduleActivityModal` record.
   record?: LogActivityModalRecord | undefined;
 }
 
@@ -58,6 +59,7 @@ export const useGenericAppCustomScript = ({
     showCreateRecordModal,
     showCreateRelatedRecordModal,
     showLogActivityModal,
+    showScheduleActivityModal,
     closeCurrentModal,
   } = useModals();
 
@@ -100,6 +102,10 @@ export const useGenericAppCustomScript = ({
     ) => {
       let stringArgs = '';
       const runnerStateKey = generateExecutionKey(executionPlugin);
+      const defaultRecord =
+        recordEntityId && recordObjectId
+          ? { entityId: recordEntityId, objectId: recordObjectId }
+          : undefined;
       setExeutionKey(runnerStateKey);
       try {
         const pluginAppId =
@@ -149,12 +155,10 @@ export const useGenericAppCustomScript = ({
         onShowCreateRecordModal: showCreateRecordModal,
         onShowCreateRelatedRecordModal: recordEntityId ? showCreateRelatedRecordModal : undefined,
         onShowLogActivityModal: (activityId, logRecord, cb) => {
-          const defaultRecord =
-            recordEntityId && recordObjectId
-              ? { entityId: recordEntityId, objectId: recordObjectId }
-              : undefined;
-
           showLogActivityModal(activityId, logRecord ?? defaultRecord, cb);
+        },
+        onShowScheduleActivityModal: (activityId, scheduleRecord, cb) => {
+          showScheduleActivityModal(activityId, scheduleRecord ?? defaultRecord, cb);
         },
         appPath,
         onNetworkRequest: performRequest,
@@ -205,6 +209,7 @@ export const useGenericAppCustomScript = ({
       showCreateRecordModal,
       showCreateRelatedRecordModal,
       showLogActivityModal,
+      showScheduleActivityModal,
       recordEntityId,
       recordObjectId,
       performRequest,

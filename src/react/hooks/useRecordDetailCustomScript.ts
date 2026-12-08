@@ -53,6 +53,7 @@ export const useRecordDetailCustomScript = ({
     showCreateRecordModal,
     showCreateRelatedRecordModal,
     showLogActivityModal,
+    showScheduleActivityModal,
     closeCurrentModal,
   } = useModals();
 
@@ -145,6 +146,7 @@ export const useRecordDetailCustomScript = ({
         onShowCreateRecordModal: showCreateRecordModal,
         onShowCreateRelatedRecordModal: showCreateRelatedRecordModal,
         onShowLogActivityModal: showLogActivityModal,
+        onShowScheduleActivityModal: showScheduleActivityModal,
         appPath,
         onNetworkRequest: performRequest,
         createFileId,
@@ -177,6 +179,7 @@ export const useRecordDetailCustomScript = ({
       showCreateRecordModal,
       showCreateRelatedRecordModal,
       showLogActivityModal,
+      showScheduleActivityModal,
       onReleaseBlockingScript,
       handleError,
       getRunnerStateUpdater,

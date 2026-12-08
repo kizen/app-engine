@@ -108,3 +108,9 @@ export interface LogActivityResponsePayload {
   data: unknown;
   error?: string;
 }
+
+export interface ScheduleActivityResponsePayload {
+  id: string;
+  data: unknown;
+  error?: string;
+}

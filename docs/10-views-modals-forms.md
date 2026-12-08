@@ -477,6 +477,10 @@ Open Kizen's own native create-record modal and resolve `{canceled, entity}`. `o
 
 Open Kizen's native Log Activity modal for an activity and resolve `{canceled, activity}` when it closes. Pass `record` (`{entityId, objectId}`) to pre-link a record; on record detail it defaults to the current record. Signature and availability: [04 — worker runtime API](04-worker-runtime-api.md#thisopenlogactivitymodalactivityid-record).
 
+### `this.openScheduleActivityModal(activityId?, record?)`
+
+Open Kizen's native Schedule Activity modal and resolve `{canceled, scheduledActivity}` when it closes. Pass `activityId` to preselect an activity (omit it to let the user choose) and `record` (`{entityId, objectId}`) to pre-link a record; on record detail it defaults to the current record. Signature and availability: [04 — worker runtime API](04-worker-runtime-api.md#thisopenscheduleactivitymodalactivityid-record).
+
 ### The `{canceled: true}` ambiguity
 
 `prompt`, `dynamicPrompt`, and `showViewInModal` all resolve `{canceled: true}` **immediately** when the hosting surface has no modal handler wired — indistinguishable from a user cancel. In the Kizen app every standard surface has the handler; you can hit this in embedded/headless hosts or unusual mount points. If a prompt appears to "cancel itself instantly", suspect the host wiring, not your config.

@@ -27,6 +27,8 @@ import type {
   OpenCreateRecordFn,
   OpenCreateRelatedRecordFn,
   OpenLogActivityFn,
+  OpenScheduleActivityFn,
+  ScheduleActivityResult,
   LogActivityRecord,
   LogActivityResult,
   PostFormDataFn,
@@ -131,6 +133,7 @@ export class BaseWorkerContext {
   private openCreateRecordHandler: OpenCreateRecordFn;
   private openCreateRelatedRecordHandler: OpenCreateRelatedRecordFn;
   private openLogActivityHandler: OpenLogActivityFn;
+  private openScheduleActivityHandler: OpenScheduleActivityFn;
   private completeSetupHandler: CompleteSetupFn;
   private launchCodingAssistantHandler: LaunchCodingAssistantFn;
   protected runnerType: 'base' | 'floatingFrame' | 'recordDetail';
@@ -159,6 +162,7 @@ export class BaseWorkerContext {
     openCreateRecord,
     openCreateRelatedRecord,
     openLogActivity,
+    openScheduleActivity,
     pluginApiName,
     dynamicPrompt,
     showViewInModal,
@@ -195,6 +199,7 @@ export class BaseWorkerContext {
     this.openCreateRecordHandler = openCreateRecord;
     this.openCreateRelatedRecordHandler = openCreateRelatedRecord;
     this.openLogActivityHandler = openLogActivity;
+    this.openScheduleActivityHandler = openScheduleActivity;
     this.runnerType = 'base';
     this.pluginApiName = pluginApiName;
     this.dynamicPromptHandler = dynamicPrompt;
@@ -703,6 +708,13 @@ export class BaseWorkerContext {
     record?: LogActivityRecord,
   ): Promise<LogActivityResult> {
     return this.openLogActivityHandler(activityId, record);
+  }
+
+  public async openScheduleActivityModal(
+    activityId?: string,
+    record?: LogActivityRecord,
+  ): Promise<ScheduleActivityResult> {
+    return this.openScheduleActivityHandler(activityId, record);
   }
 
   public showToast(message: string, toastOptions: ShowToastOptions): void {

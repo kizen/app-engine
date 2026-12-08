@@ -14,6 +14,7 @@ import type {
   CreateRelatedRecordModalQueue,
   LogActivityModalQueue,
   LogActivityModalRecord,
+  ScheduleActivityModalQueue,
   ModalCancelEventSource,
   ModalConfig,
   ModalQueue,
@@ -44,6 +45,12 @@ interface ModalsContextValue {
   onCreateRecordComplete: (result: UnknownJSON) => void;
   onCreateRelatedRecordComplete: (result: UnknownJSON) => void;
   onLogActivityComplete: (result: UnknownJSON) => void;
+  showScheduleActivityModal: (
+    activityId: string | undefined,
+    record: LogActivityModalRecord | undefined,
+    cb: (result: UnknownJSON) => void,
+  ) => void;
+  onScheduleActivityComplete: (result: UnknownJSON) => void;
   closeCurrentModal: OnCloseModalFn;
 }
 
@@ -58,6 +65,8 @@ export interface ExposedModals {
   handleCreateRelatedRecordComplete: (result: UnknownJSON) => void;
   handleShowLogActivityModal: ModalsContextValue['showLogActivityModal'];
   handleLogActivityComplete: (result: UnknownJSON) => void;
+  handleShowScheduleActivityModal: ModalsContextValue['showScheduleActivityModal'];
+  handleScheduleActivityComplete: (result: UnknownJSON) => void;
   closeCurrentModal: OnCloseModalFn;
   showCreateRecordModal: boolean;
   createRecordModalObjectId: string;
@@ -69,6 +78,9 @@ export interface ExposedModals {
   showLogActivityModal: boolean;
   logActivityModalActivityId: string;
   logActivityModalRecord: LogActivityModalRecord | undefined;
+  showScheduleActivityModal: boolean;
+  scheduleActivityModalActivityId: string | undefined;
+  scheduleActivityModalRecord: LogActivityModalRecord | undefined;
 }
 
 export interface ModalWrapperContextArgs {
@@ -95,6 +107,8 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
   const [createRelatedRecordModalQueue, setCreateRelatedRecordModalQueue] =
     useState<CreateRelatedRecordModalQueue>([]);
   const [logActivityModalQueue, setLogActivityModalQueue] = useState<LogActivityModalQueue>([]);
+  const [scheduleActivityModalQueue, setScheduleActivityModalQueue] =
+    useState<ScheduleActivityModalQueue>([]);
 
   const configRef = useRef<ModalConfig | undefined>(undefined);
   const cbRef = useRef<((...args: unknown[]) => void) | undefined>(undefined);
@@ -155,6 +169,31 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
     if (!current) return;
     logActivityQueueRef.current = rest;
     setLogActivityModalQueue(rest);
+    current.cb(result);
+  }, []);
+
+  const scheduleActivityQueueRef = useRef<ScheduleActivityModalQueue>([]);
+
+  const handleShowScheduleActivityModal = useCallback(
+    (
+      activityId: string | undefined,
+      record: LogActivityModalRecord | undefined,
+      cb: (result: UnknownJSON) => void,
+    ) => {
+      scheduleActivityQueueRef.current = [
+        ...scheduleActivityQueueRef.current,
+        { activityId, record, cb },
+      ];
+      setScheduleActivityModalQueue(scheduleActivityQueueRef.current);
+    },
+    [],
+  );
+
+  const handleScheduleActivityComplete = useCallback((result: UnknownJSON) => {
+    const [current, ...rest] = scheduleActivityQueueRef.current;
+    if (!current) return;
+    scheduleActivityQueueRef.current = rest;
+    setScheduleActivityModalQueue(rest);
     current.cb(result);
   }, []);
 
@@ -223,6 +262,8 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
         onCreateRelatedRecordComplete: handleCreateRelatedRecordComplete,
         showLogActivityModal: handleShowLogActivityModal,
         onLogActivityComplete: handleLogActivityComplete,
+        showScheduleActivityModal: handleShowScheduleActivityModal,
+        onScheduleActivityComplete: handleScheduleActivityComplete,
         closeCurrentModal,
       }}
     >
@@ -237,6 +278,8 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
         handleCreateRelatedRecordComplete,
         handleShowLogActivityModal,
         handleLogActivityComplete,
+        handleShowScheduleActivityModal,
+        handleScheduleActivityComplete,
         closeCurrentModal,
         showCreateRecordModal: createRecordModalQueue.length > 0,
         createRecordModalObjectId: createRecordModalQueue[0]?.objectId ?? '',
@@ -247,6 +290,9 @@ export const ModalsWrapper: FC<ModalWrapperContextArgs> = ({
         showLogActivityModal: logActivityModalQueue.length > 0,
         logActivityModalActivityId: logActivityModalQueue[0]?.activityId ?? '',
         logActivityModalRecord: logActivityModalQueue[0]?.record,
+        showScheduleActivityModal: scheduleActivityModalQueue.length > 0,
+        scheduleActivityModalActivityId: scheduleActivityModalQueue[0]?.activityId,
+        scheduleActivityModalRecord: scheduleActivityModalQueue[0]?.record,
       })}
     </ModalsContext.Provider>
   );

@@ -165,6 +165,21 @@ export type CurriedOpenLogActivityFn = (
   promises: WorkerPromise,
 ) => OpenLogActivityFn;
 
+export interface ScheduleActivityResult {
+  canceled: boolean;
+  scheduledActivity: unknown;
+}
+
+export type OpenScheduleActivityFn = (
+  activityId?: string,
+  record?: LogActivityRecord,
+) => Promise<ScheduleActivityResult>;
+
+export type CurriedOpenScheduleActivityFn = (
+  instance: Instance,
+  promises: WorkerPromise,
+) => OpenScheduleActivityFn;
+
 export interface WorkerContextArgs {
   user: PartialUser;
   teamMember: PartialTeamMember;
@@ -192,6 +207,7 @@ export interface WorkerContextArgs {
   openCreateRecord: OpenCreateRecordFn;
   openCreateRelatedRecord: OpenCreateRelatedRecordFn;
   openLogActivity: OpenLogActivityFn;
+  openScheduleActivity: OpenScheduleActivityFn;
   pluginApiName: string;
   location: PartialLocation;
   showViewInModal: ShowViewInModalFn;

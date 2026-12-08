@@ -34,7 +34,10 @@ import type {
   CurriedOpenCreateRecordFn,
   CurriedOpenCreateRelatedRecordFn,
   CurriedOpenLogActivityFn,
+  CurriedOpenScheduleActivityFn,
+  LogActivityRecord,
   LogActivityResult,
+  ScheduleActivityResult,
   CurriedPostFormDataFn,
   CurriedPromptFn,
   CurriedRefreshEntityFn,
@@ -45,6 +48,7 @@ import type {
   CreateRecordResponsePayload,
   CreateRelatedRecordResponsePayload,
   LogActivityResponsePayload,
+  ScheduleActivityResponsePayload,
   InstallThirdPartyScriptResponsePayload,
   LaunchCodingAssistantResponsePayload,
   PostFormDataResponsePayload,
@@ -452,6 +456,22 @@ export const openCreateRelatedRecordHandler: CurriedOpenCreateRelatedRecordFn =
     });
   };
 
+// Plugin code is untyped, so check a passed record's shape at runtime
+const isInvalidRecord = (record: LogActivityRecord | undefined): boolean => {
+  if (record === undefined) {
+    return false;
+  }
+
+  const candidate = record as Partial<Record<'entityId' | 'objectId', unknown>> | null;
+
+  return (
+    typeof candidate?.entityId !== 'string' ||
+    !candidate.entityId ||
+    typeof candidate.objectId !== 'string' ||
+    !candidate.objectId
+  );
+};
+
 export const openLogActivityHandler: CurriedOpenLogActivityFn =
   (instance, promises) => (activityId, record) => {
     return new Promise<LogActivityResult>((resolve, reject) => {
@@ -461,18 +481,7 @@ export const openLogActivityHandler: CurriedOpenLogActivityFn =
         return;
       }
 
-      // Plugin code is untyped, so check the shape at runtime
-      const candidate = record as
-        | Partial<Record<'entityId' | 'objectId', unknown>>
-        | null
-        | undefined;
-      if (
-        record !== undefined &&
-        (typeof candidate?.entityId !== 'string' ||
-          !candidate.entityId ||
-          typeof candidate.objectId !== 'string' ||
-          !candidate.objectId)
-      ) {
+      if (isInvalidRecord(record)) {
         reject(new TypeError('openLogActivityModal record requires an entityId and objectId'));
 
         return;
@@ -484,6 +493,36 @@ export const openLogActivityHandler: CurriedOpenLogActivityFn =
           action: ACTIONS.OPEN_LOG_ACTIVITY_MODAL_REQUEST,
           id,
           activityId,
+          ...(record !== undefined && {
+            record: { entityId: record.entityId, objectId: record.objectId },
+          }),
+        }),
+      );
+    });
+  };
+
+export const openScheduleActivityHandler: CurriedOpenScheduleActivityFn =
+  (instance, promises) => (activityId, record) => {
+    return new Promise<ScheduleActivityResult>((resolve, reject) => {
+      // Omit the activity to let the user choose one
+      if (activityId !== undefined && (typeof activityId !== 'string' || !activityId)) {
+        reject(new TypeError('openScheduleActivityModal activityId must be a non-empty string'));
+
+        return;
+      }
+
+      if (isInvalidRecord(record)) {
+        reject(new TypeError('openScheduleActivityModal record requires an entityId and objectId'));
+
+        return;
+      }
+
+      const id = promises.register(resolve as (value: unknown) => void, reject);
+      instance.postMessage(
+        JSON.stringify({
+          action: ACTIONS.OPEN_SCHEDULE_ACTIVITY_MODAL_REQUEST,
+          id,
+          ...(activityId !== undefined && { activityId }),
           ...(record !== undefined && {
             record: { entityId: record.entityId, objectId: record.objectId },
           }),
@@ -596,6 +635,17 @@ export const handleCommonResponse = (
 
     case RESPONSES.LOG_ACTIVITY_RESPONSE: {
       const { id, data, error } = JSON.parse(e.data) as LogActivityResponsePayload;
+      if (error) {
+        promises.reject(id, new Error(error));
+      } else {
+        promises.resolve(id, data);
+      }
+
+      break;
+    }
+
+    case RESPONSES.SCHEDULE_ACTIVITY_RESPONSE: {
+      const { id, data, error } = JSON.parse(e.data) as ScheduleActivityResponsePayload;
       if (error) {
         promises.reject(id, new Error(error));
       } else {
