@@ -38,12 +38,17 @@ export class RecordDetailWorkerContext extends BaseWorkerContext {
     activityId: string,
     record?: LogActivityRecord,
   ): Promise<LogActivityResult> {
+    // Only an omitted record defaults; anything else goes through validation
+    if (record !== undefined) {
+      return super.openLogActivityModal(activityId, record);
+    }
+
     const currentRecord =
       this.entityId && this.objectId
         ? { entityId: this.entityId, objectId: this.objectId }
         : undefined;
 
-    return super.openLogActivityModal(activityId, record ?? currentRecord);
+    return super.openLogActivityModal(activityId, currentRecord);
   }
 
   async currentObject(): Promise<unknown> {

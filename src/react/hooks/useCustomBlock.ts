@@ -94,6 +94,7 @@ export const useCustomBlock = (
     pageConfig,
     scriptArgs,
     frameOptions,
+    record,
   );
 
   const runKey = useMemo(
