@@ -1,5 +1,10 @@
 import type { PartialCustomObject, PartialEntity } from '../types/common.js';
-import type { WorkerContextArgs } from '../types/contexts.js';
+import type {
+  LogActivityRecord,
+  LogActivityResult,
+  ScheduleActivityResult,
+  WorkerContextArgs,
+} from '../types/contexts.js';
 import { BaseWorkerContext } from './BaseWorkerContext.js';
 
 const isPipelineObject = (obj: PartialCustomObject): boolean => {
@@ -31,6 +36,33 @@ export class RecordDetailWorkerContext extends BaseWorkerContext {
     this.actionObjectId = actionObjectId;
     this.actionEntityId = actionEntityId;
     this.runnerType = 'recordDetail';
+  }
+
+  // Only an omitted record defaults; anything else goes through validation
+  private recordOrCurrent(record: LogActivityRecord | undefined): LogActivityRecord | undefined {
+    if (record !== undefined) {
+      return record;
+    }
+
+    return this.entityId && this.objectId
+      ? { entityId: this.entityId, objectId: this.objectId }
+      : undefined;
+  }
+
+  // Defaults to the current record, same as logging the activity natively
+  public override async openLogActivityModal(
+    activityId: string,
+    record?: LogActivityRecord,
+  ): Promise<LogActivityResult> {
+    return super.openLogActivityModal(activityId, this.recordOrCurrent(record));
+  }
+
+  // Defaults to the current record, same as scheduling the activity natively
+  public override async openScheduleActivityModal(
+    activityId?: string,
+    record?: LogActivityRecord,
+  ): Promise<ScheduleActivityResult> {
+    return super.openScheduleActivityModal(activityId, this.recordOrCurrent(record));
   }
 
   async currentObject(): Promise<unknown> {

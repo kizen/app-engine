@@ -48,8 +48,14 @@ export const useRecordDetailCustomScript = ({
 
   const { getRunnerState, getRunnerStateUpdater } = useRunnerState();
 
-  const { showModal, showCreateRecordModal, showCreateRelatedRecordModal, closeCurrentModal } =
-    useModals();
+  const {
+    showModal,
+    showCreateRecordModal,
+    showCreateRelatedRecordModal,
+    showLogActivityModal,
+    showScheduleActivityModal,
+    closeCurrentModal,
+  } = useModals();
 
   const { sendException } = useMonitoring();
 
@@ -139,6 +145,8 @@ export const useRecordDetailCustomScript = ({
         onCloseModal: closeCurrentModal,
         onShowCreateRecordModal: showCreateRecordModal,
         onShowCreateRelatedRecordModal: showCreateRelatedRecordModal,
+        onShowLogActivityModal: showLogActivityModal,
+        onShowScheduleActivityModal: showScheduleActivityModal,
         appPath,
         onNetworkRequest: performRequest,
         createFileId,
@@ -170,6 +178,8 @@ export const useRecordDetailCustomScript = ({
       showModal,
       showCreateRecordModal,
       showCreateRelatedRecordModal,
+      showLogActivityModal,
+      showScheduleActivityModal,
       onReleaseBlockingScript,
       handleError,
       getRunnerStateUpdater,

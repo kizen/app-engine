@@ -15,6 +15,7 @@ import { runBlockScriptEventName } from '../../communication/index.js';
 import { getStableHash } from '../../util/encode.js';
 import { buildIframeURLWithProxy, type BuildIframeURLWithProxyOptions } from '../../util/frames.js';
 import type { INDICATOR_TYPE } from '../../communication/constants.js';
+import type { LogActivityModalRecord } from '../../types/modals.js';
 
 interface UseCustomBlockArgs {
   block?: BlockConfig;
@@ -22,6 +23,8 @@ interface UseCustomBlockArgs {
   instanceId: string;
   isLoading?: boolean;
   onError?: (error: unknown) => void;
+  // Set when the block is on a record detail page
+  record?: LogActivityModalRecord | undefined;
 }
 
 interface UseCustomBlockResult {
@@ -38,7 +41,7 @@ interface UseCustomBlockResult {
 }
 
 export const useCustomBlock = (
-  { block, args, instanceId, isLoading, onError }: UseCustomBlockArgs,
+  { block, args, instanceId, isLoading, onError, record }: UseCustomBlockArgs,
   frameOptions?: BuildIframeURLWithProxyOptions,
 ): UseCustomBlockResult => {
   const scriptUIRef = useRef<HTMLDivElement>(null);
@@ -76,6 +79,7 @@ export const useCustomBlock = (
     },
     scriptUIRef,
     plugin: pageConfig,
+    record,
   });
 
   const scriptArgs = useMemo<UnknownJSON>(() => ({ ...block?.args, ...args }), [block?.args, args]);
@@ -90,6 +94,7 @@ export const useCustomBlock = (
     pageConfig,
     scriptArgs,
     frameOptions,
+    record,
   );
 
   const runKey = useMemo(

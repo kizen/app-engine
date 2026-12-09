@@ -463,6 +463,7 @@ runs fine until it hits the call):
 - `this.installThirdPartyScript(...)`
 - `this.refreshEntityForId()` / entity refresh
 - `this.openCreateRecordModal(...)` / `this.openCreateRelatedRecordModal(...)`
+- `this.openLogActivityModal(...)` / `this.openScheduleActivityModal(...)`
 - `this.showViewInModal(...)` / `this.closeModal(...)`
 
 `this.prompt` / `this.dynamicPrompt` remain technically wired, but calendar scripts run headless
@@ -1016,7 +1017,7 @@ this.showToast(
   "no events". A proxy **503 means the OAuth connection is disconnected** and flags the source as
   unauthorized.
 - The blocked context methods (`uploadFile`, `showViewInModal`, `closeModal`,
-  `openCreateRecordModal`, `openCreateRelatedRecordModal`, `installThirdPartyScript`,
+  `openCreateRecordModal`, `openCreateRelatedRecordModal`, `openLogActivityModal`, `openScheduleActivityModal`, `installThirdPartyScript`,
   `refreshEntity`) **throw at call time**, not parse time — a code path you didn't test can still
   crash the script.
 - Parse all-day dates with `this.createDateObject(...)` (local midnight, DST-safe); parse timed

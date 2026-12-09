@@ -698,6 +698,8 @@ All of the following work in an action, including in a create-override action:
 | `this.uploadFile(blob, fileName?, isPublic?)` | Resolves file metadata including `id`. |
 | `this.openCreateRecordModal(objectId)` | Hand off to the native create form. |
 | `this.openCreateRelatedRecordModal(objectId, relatedEntityId)` | Native create form, pre-linked. |
+| `this.openLogActivityModal(activityId, record?)` | Native Log Activity modal; `record` defaults to the current record. |
+| `this.openScheduleActivityModal(activityId?, record?)` | Native Schedule Activity modal; `activityId` preselects, `record` defaults to the current record. |
 | `this.communicate.runFrameScript(frameApiName, scriptName, args?)` | Drive a floating frame. |
 | `this.communicate.runBlockScript(blockApiName, scriptId, args?)` | Drive a mounted block. |
 

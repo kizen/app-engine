@@ -708,8 +708,10 @@ See also: [18-recipes.md](18-recipes.md) for end-to-end worked examples,
   On surfaces where modals aren't wired (rare), you cannot tell "canceled" from "unsupported".
   → [10-views-modals-forms.md](10-views-modals-forms.md)
 
-- **`openCreateRelatedRecordModal` is wired only on record-detail and floating-frame surfaces.**
-  Generic and calendar surfaces pass a no-op handler. → [04-worker-runtime-api.md](04-worker-runtime-api.md)
+- **`openCreateRelatedRecordModal` needs a record.**
+  It works in record-detail scripts, floating frames, and blocks on a record detail page. App
+  pages, toolbar items, and other blocks reject with a needs-a-record error; calendar sources
+  reject too. → [04-worker-runtime-api.md](04-worker-runtime-api.md)
 
 - **In a wizard's final write step, don't close the modal on failure — repaint the previous step so the user can retry.**
   `this.runEventScript("<prevStep>", { formData })` repaints in place; for partial-cascade
@@ -936,7 +938,7 @@ See also: [18-recipes.md](18-recipes.md) for end-to-end worked examples,
 
 - **The calendar worker blocks UI-ish APIs at CALL time, not parse time.**
   `uploadFile`, `installThirdPartyScript`, `refreshEntityForId`, `openCreateRecordModal`,
-  `openCreateRelatedRecordModal`, `showViewInModal`, `completeSetup` all **reject** with "not
+  `openCreateRelatedRecordModal`, `openLogActivityModal`, `openScheduleActivityModal`, `showViewInModal`, `completeSetup` all **reject** with "not
   supported in calendar source scripts" — so an un-awaited call fails silently. `closeModal` alone
   throws synchronously. `prompt`/`dynamicPrompt` remain available. → [12-routes-calendars-adornments-settings.md](12-routes-calendars-adornments-settings.md)
 

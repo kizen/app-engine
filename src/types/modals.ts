@@ -316,11 +316,40 @@ export type OnShowCreateRelatedRecordModalFn = (
   cb: (result: UnknownJSON) => void,
 ) => void;
 
+export interface LogActivityModalRecord {
+  entityId: string;
+  objectId: string;
+}
+
+export type OnShowLogActivityModalFn = (
+  activityId: string,
+  record: LogActivityModalRecord | undefined,
+  cb: (result: UnknownJSON) => void,
+) => void;
+
+export type OnShowScheduleActivityModalFn = (
+  activityId: string | undefined,
+  record: LogActivityModalRecord | undefined,
+  cb: (result: UnknownJSON) => void,
+) => void;
+
 export type ModalQueue = { config: ModalConfig; cb: (...args: unknown[]) => void }[];
 export type CreateRecordModalQueue = { objectId: string; cb: (result: UnknownJSON) => void }[];
 export type CreateRelatedRecordModalQueue = {
   objectId: string;
   relatedEntityId: string;
+  cb: (result: UnknownJSON) => void;
+}[];
+
+export type LogActivityModalQueue = {
+  activityId: string;
+  record: LogActivityModalRecord | undefined;
+  cb: (result: UnknownJSON) => void;
+}[];
+
+export type ScheduleActivityModalQueue = {
+  activityId: string | undefined;
+  record: LogActivityModalRecord | undefined;
   cb: (result: UnknownJSON) => void;
 }[];
 

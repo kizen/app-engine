@@ -10,6 +10,7 @@ import { useTranslation } from '../context/translation.js';
 import { useGenericAppCustomScript } from './useGenericAppCustomScript.js';
 import { useManualInteraction } from './useManualInteraction.js';
 import { usePluginSafeHTML } from './usePluginSafeHTML.js';
+import type { LogActivityModalRecord } from '../../types/modals.js';
 import type { BuildIframeURLWithProxyOptions } from '../../util/frames.js';
 
 interface PluginCustomHTML {
@@ -23,6 +24,7 @@ export const useAppCustomHTML = (
   currentPage?: FloatingFrameConfig | RoutablePageConfig,
   args?: UnknownJSON,
   frameOptions?: BuildIframeURLWithProxyOptions,
+  record?: LogActivityModalRecord,
 ): PluginCustomHTML => {
   const { showToast } = useToast();
   const { t } = useTranslation();
@@ -43,6 +45,7 @@ export const useAppCustomHTML = (
     },
     scriptUIRef: outputUIRef,
     plugin: currentPage,
+    record,
   });
 
   useManualInteraction(

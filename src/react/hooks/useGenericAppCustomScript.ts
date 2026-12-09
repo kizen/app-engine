@@ -14,6 +14,7 @@ import type { MaybeMessageError } from '../../types/common.js';
 import { generateExecutionKey } from '../../util/run.js';
 import { useRunnerState } from '../context/runnerState.js';
 import type { INDICATOR_TYPE } from '../../communication/constants.js';
+import type { LogActivityModalRecord } from '../../types/modals.js';
 import type { CommonExecutionPlugin } from '../../types/run.js';
 import { useNetwork } from '../context/network.js';
 import { useTranslation } from '../context/translation.js';
@@ -22,12 +23,17 @@ interface UseGenericPluginCustomScriptProps {
   onError: WorkerContextArgs['onError'];
   scriptUIRef?: WorkerContextArgs['scriptUIRef'];
   plugin?: GenericPluginConfig | undefined;
+  // The record the surface is showing (e.g. a record detail block). Enables
+  // `openCreateRelatedRecordModal` and is the default `openLogActivityModal` and
+  // `openScheduleActivityModal` record.
+  record?: LogActivityModalRecord | undefined;
 }
 
 export const useGenericAppCustomScript = ({
   onError,
   scriptUIRef,
   plugin,
+  record,
 }: UseGenericPluginCustomScriptProps): [
   ExecuteGenericScript,
   { pending: boolean; indicator: INDICATOR_TYPE },
@@ -48,7 +54,17 @@ export const useGenericAppCustomScript = ({
 
   const { getRunnerState, getRunnerStateUpdater } = useRunnerState();
 
-  const { showModal, showCreateRecordModal, closeCurrentModal } = useModals();
+  const {
+    showModal,
+    showCreateRecordModal,
+    showCreateRelatedRecordModal,
+    showLogActivityModal,
+    showScheduleActivityModal,
+    closeCurrentModal,
+  } = useModals();
+
+  const recordEntityId = record?.entityId;
+  const recordObjectId = record?.objectId;
 
   const { sendException } = useMonitoring();
 
@@ -86,6 +102,10 @@ export const useGenericAppCustomScript = ({
     ) => {
       let stringArgs = '';
       const runnerStateKey = generateExecutionKey(executionPlugin);
+      const defaultRecord =
+        recordEntityId && recordObjectId
+          ? { entityId: recordEntityId, objectId: recordObjectId }
+          : undefined;
       setExeutionKey(runnerStateKey);
       try {
         const pluginAppId =
@@ -133,8 +153,14 @@ export const useGenericAppCustomScript = ({
         onShowModal: showModal,
         onCloseModal: closeCurrentModal,
         onShowCreateRecordModal: showCreateRecordModal,
-        onShowCreateRelatedRecordModal: () => {
-          /* empty */
+        onShowCreateRelatedRecordModal: recordEntityId ? showCreateRelatedRecordModal : undefined,
+        onShowLogActivityModal: (activityId, logRecord, cb) => {
+          // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
+          return showLogActivityModal(activityId, logRecord ?? defaultRecord, cb);
+        },
+        onShowScheduleActivityModal: (activityId, scheduleRecord, cb) => {
+          // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
+          return showScheduleActivityModal(activityId, scheduleRecord ?? defaultRecord, cb);
         },
         appPath,
         onNetworkRequest: performRequest,
@@ -183,6 +209,11 @@ export const useGenericAppCustomScript = ({
       userConfigsByApiName,
       showModal,
       showCreateRecordModal,
+      showCreateRelatedRecordModal,
+      showLogActivityModal,
+      showScheduleActivityModal,
+      recordEntityId,
+      recordObjectId,
       performRequest,
       appPath,
       createFileId,

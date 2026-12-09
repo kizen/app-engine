@@ -100,4 +100,17 @@ export interface CreateRecordResponsePayload {
 export interface CreateRelatedRecordResponsePayload {
   id: string;
   data: unknown;
+  error?: string;
+}
+
+export interface LogActivityResponsePayload {
+  id: string;
+  data: unknown;
+  error?: string;
+}
+
+export interface ScheduleActivityResponsePayload {
+  id: string;
+  data: unknown;
+  error?: string;
 }
