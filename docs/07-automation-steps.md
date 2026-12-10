@@ -1593,8 +1593,18 @@ if not resp.ok:
         f"{resp.text[:500]}"
     )
 
-# The proxy nests the upstream response under "body".
-issues = (resp.json().get("body") or {}).get("issues", [])
+# The proxy answers 200 even when the upstream call failed, so resp.ok only covers proxy-level
+# failures. The upstream status is inside the envelope.
+envelope = resp.json()
+upstream_status = envelope["status_code"]
+body = envelope.get("body") or {}
+if upstream_status >= 400:
+    raise Exception(
+        f"Example Plugin error: search_failed. Upstream returned {upstream_status}: "
+        f"{str(body)[:500]}"
+    )
+
+issues = body.get("issues", [])
 
 # No matches assigns [], which overwrites the array variable with an empty list. Leaving the
 # output as None would write the same empty list.
