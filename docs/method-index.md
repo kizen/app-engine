@@ -198,6 +198,7 @@
 | `GET /api/integration-secrets/{id}` | REST endpoint | [05](05-platform-api.md#get-apiintegration-secretsid) |
 | `PUT /api/integration-secrets/{id}` | REST endpoint | [05](05-platform-api.md#put-apiintegration-secretsid) · [06](06-auth-secrets-services.md#setting-secret-values-apiintegration-secrets) |
 | `DELETE /api/integration-secrets/{id}` | REST endpoint | [05](05-platform-api.md#delete-apiintegration-secretsid) |
+| `is_list` | step parameter field | [07](07-automation-steps.md#is_list) · [07](07-automation-steps.md#build-time-validation) |
 | `is_toolbar_item` | page config field | [11](11-output-ui-iframes-frames.md#page-navigation-mode--is_toolbar_item-on-a-page) · [03](03-manifest-reference.md#pagesname) · [10](10-views-modals-forms.md#directory-layout-and-configjson) |
 | `kizen.api` | Python `kizen.api` | [07](07-automation-steps.md#kizenapi--calling-kizen-and-declared-services) · [glossary](glossary.md#kizenapi) |
 | `__kizen_clean_config` | reserved config key | [04](04-worker-runtime-api.md#thisargs) · [13](13-setup-assistants.md#93-clean-value-shapes--what-scripts-read) · [05](05-platform-api.md#patch-apiexternal-integrationsbusiness-plugin-appsidentifier) |

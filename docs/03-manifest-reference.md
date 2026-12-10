@@ -900,8 +900,11 @@ Plugin-provided Agentic Workflow steps, written in Python.
 | `when` | string | Availability condition over install config. |
 | `step_history_template` | string | Dropped by the packager; has no effect. |
 
-Parameter entry shape: `{name, label, data_type, required, input_source, hint_field_name,
-hint_related_object_field_name}`; outputs add `conflict_resolution` and `create_field_options`.
+Parameter entry shape: `{name, label, data_type, is_list, required, input_source,
+hint_field_name, hint_related_object_field_name}`; outputs add `conflict_resolution` and
+`create_field_options`, and inputs also accept `options`.
+`is_list: true` makes the parameter a list mapped to an array variable, and is allowed only on
+`string` and `uuid` ([details](07-automation-steps.md#is_list)).
 
 `action_type`, `script_alias`, `plugin_description` and `overall_description` are **removed from
 the publish contract** — a config that still sets one fails the build.
@@ -942,10 +945,10 @@ Files: `config.json`, `script.py`. **`script.py` is shipped raw, not minified**,
 `"script"` key in `config.json` is ignored — the file on disk always wins.
 
 Step configs are validated at build time by the `automation-step/*` rules: `data_type`,
-`input_source`, `conflict_resolution`, `create_field_options`, `runtime`, the `secrets` subset,
-output-only keys on an input, `output_target` on outputs, the removed fields, and the shape of
-`inputs`/`outputs`. A wrong
-value fails `build` and `dev`, not the builder.
+`is_list` (a boolean, and only on `string` or `uuid`), `input_source`, `conflict_resolution`,
+`create_field_options`, `runtime`, the `secrets` subset, output-only keys on an input,
+`output_target` on outputs, the removed fields, and the shape of `inputs`/`outputs`. A wrong value
+fails `build` and `dev`, not the builder.
 
 `data_type` must be a **variable** type, not a field type. The authoring surface, the runtime
 contract, the `data_type` enum, conflict-resolution values and the full rule table are documented
@@ -1348,7 +1351,7 @@ One more family runs in the same pass, documented where the surface it checks is
 
 | Family | Severity | Checks | Reference |
 |---|---|---|---|
-| `automation-step/*` | error | Every Agentic Workflow step `config.json`: `data_type`, `input_source`, `conflict_resolution`, `create_field_options`, `runtime`, the `secrets` subset, output-only keys on inputs, `output_target` on outputs, removed fields, and the shape of `inputs`/`outputs`. | [07-automation-steps.md](07-automation-steps.md#build-time-validation) |
+| `automation-step/*` | error | Every Agentic Workflow step `config.json`: `data_type`, `is_list` (boolean, `string`/`uuid` only), `input_source`, `conflict_resolution`, `create_field_options`, `runtime`, the `secrets` subset, output-only keys on inputs, `output_target` on outputs, removed fields, and the shape of `inputs`/`outputs`. | [07-automation-steps.md](07-automation-steps.md#build-time-validation) |
 
 ### Script rules
 

@@ -278,6 +278,7 @@ The packaged collection itself is `automation_action_configs`.
 | `inputs[].name`, `outputs[].name` | **Runtime.** These are the runtime accessors. |
 | `data_type` | **Runtime.** Drives the builder's field/variable dropdown, and serialization for static and variable inputs. A field-mapped input takes its type from the field. |
 | `required` | **Runtime.** Pre-execution validation refuses to run with a required input unmapped or null. |
+| `is_list` | **Runtime.** Makes the parameter a list, read from or written to an array variable; a single value mapped to a list input is wrapped in a one-element list. Publish accepts it only on `string` and `uuid`. |
 | `input_source`, `hint_field_name` | Builder only. Not read at runtime. |
 | `conflict_resolution`, `create_field_options` | **Runtime.** Read on outputs at write-back time. |
 | `action_type`, `script_alias`, `plugin_description`, `overall_description` | **Rejected.** Removed from the publish contract; each fails the build with `automation-step/removed-field`. |
@@ -294,8 +295,8 @@ Inputs and outputs share one shape. Outputs add `conflict_resolution` and `creat
 both on an input fail the build with `automation-step/output-only-option`.
 
 The fields with a rule in [Build-time validation](#build-time-validation) — `data_type`,
-`input_source`, `conflict_resolution`, `create_field_options`, `output_target` and `script_alias` —
-are checked before anything is sent. `name` must not be a reserved name
+`is_list`, `input_source`, `conflict_resolution`, `create_field_options`, `output_target` and
+`script_alias` — are checked before anything is sent. `name` must not be a reserved name
 (`structure/reserved-api-name`; see [`name`](#name-1)). `label`, `required` and the two `hint_*`
 keys pass through unvalidated; `hint`, `allowed_values` and `default` are dropped at publish
 altogether.
@@ -305,6 +306,7 @@ altogether.
   "name": "channel",
   "label": "Channel",
   "data_type": "string",
+  "is_list": false,
   "required": true,
   "input_source": "object_field",
   "hint_field_name": "channel",
@@ -349,6 +351,47 @@ The variable type of the value, and the one field every parameter must carry. Se
 because the valid values are **variable** type names, not custom-field type names. A missing,
 non-string, or out-of-enum value fails the build with `automation-step/data-type`.
 
+### `is_list`
+
+Boolean, default `false`. Set it to `true` on an input or output that carries several values. The
+workflow author maps a list parameter to an array variable, and the script reads or writes a
+Python `list`. `data_type` then names the type of each element:
+
+```json
+{
+  "name": "issue_keys",
+  "label": "Issue Keys",
+  "data_type": "string",
+  "is_list": true
+}
+```
+
+Lists exist for two element types only, `string` and `uuid`. `is_list: true` on any other
+`data_type` fails the build with `automation-step/list-data-type`, and the publish endpoint
+enforces the same rule, so a config that skips the build is rejected with
+`[automation-step/list-data-type] Lists are only supported for the string and uuid data types.`
+A value that is not a JSON boolean (`"true"`, `1`, `null`) fails with `automation-step/is-list`.
+For a single-value parameter, omit the key or set it to `false`.
+
+At run time:
+
+- **A list input arrives as a `list`**: `list[str]` for `string`, `list[uuid.UUID]` for `uuid`.
+  Unmapped, it arrives as `None`, like any other input, so read it as `inputs.<name> or []` when
+  the input is optional. If the author maps a single value to it (a scalar variable or a static
+  value), the platform wraps that value and the script still receives a one-element list.
+- **A list output takes a `list` or `tuple`.** Its wire type comes from the array variable the
+  author maps it to, not from `is_list`: a `uuid` list output can be mapped to a `uuid[]`,
+  `string[]` or `entity[]` variable. Each element is written as a string, so `uuid` outputs accept
+  `uuid.UUID` values and UUID strings alike. A bare string is also written as a one-element list,
+  but a bare `uuid.UUID` is wrapped only into a `uuid[]` variable and raises
+  `Expected list for array type` for any other. Always assign a list.
+- **A list output left as `None` is written as an empty list**, and so is one the script never
+  assigns. Under `overwrite` that empties the array variable; under `add_only` it adds nothing and
+  the variable keeps its values.
+
+The wire codes are in [Wire encoding](#wire-encoding), and
+[Worked example with a list output](#worked-example-with-a-list-output) shows a complete step.
+
 ### `required`
 
 Boolean, default `false`.
@@ -386,11 +429,11 @@ under that input's `name` (the cleaned config, when present). Your script must `
 An array of literals intended to constrain a `static_value` input.
 
 **It is dropped at publish and never reaches the builder.** Publishing accepts a fixed field set
-for step parameters — `name`, `label`, `data_type`, `required`, `input_source`,
+for step parameters — `name`, `label`, `data_type`, `is_list`, `required`, `input_source`,
 `hint_field_name`, `hint_related_object_field_name`, `conflict_resolution`,
-`create_field_options` — and silently discards anything else. `allowed_values` is not on that list,
-so it is stripped server-side without a warning: the workflow author sees a free-text control, not
-a picker, and nothing validates their input against your list.
+`create_field_options`, `options` — and silently discards anything else. `allowed_values` is not
+on that list, so it is stripped server-side without a warning: the workflow author sees a
+free-text control, not a picker, and nothing validates their input against your list.
 
 Keep it in `config.json` if it documents intent for the next maintainer, but do not design around
 it. The value your script receives is whatever the author typed, so the unexpected-value branch is
@@ -509,6 +552,8 @@ failing `rule` id along with the step and the parameter at fault.
 | Rule | Checks | Fix |
 |---|---|---|
 | `automation-step/data-type` | Every input and output carries a `data_type`, as a string, from the nine-value enum. | Use a [variable type name](#data_type-reference). The message suggests a replacement for the known mistakes: `integer`/`decimal` → `number`, `file`/`files`/`email`/`emails` → `string`. |
+| `automation-step/is-list` | `is_list`, when the key is present, is a boolean. `null` counts as present. | Use `true`/`false`, not `"true"`, or omit the key. |
+| `automation-step/list-data-type` | A parameter with `is_list: true` has `data_type` `string` or `uuid`. Publish enforces the same rule. | Change `data_type` to `string` or `uuid`, or remove `is_list`. See [`is_list`](#is_list). |
 | `automation-step/removed-field` | Step level: no `action_type`, `script_alias`, `plugin_description`, `overall_description`. Parameter level: no `script_alias`. | Delete the key. Per-step text goes in `action_description`; the plugin-level blurb goes in the manifest's [`agentic_description`](03-manifest-reference.md#agentic_description). |
 | `automation-step/undeclared-secret` | `secrets` is an array of non-empty strings, each declared in the manifest's `base_config.secrets`. | Add it to `base_config.secrets`, or drop it from the step. |
 | `automation-step/input-source` | `input_source` is `variable`, `object_field`, `related_object_field` or `static_value`. | Fix the value, or omit the key. |
@@ -567,13 +612,16 @@ directly, but the type codes explain what you receive:
 | `employee` | `e` | `uuid.UUID` | A team-member id. |
 | `entity` | `e<object_id>` | `uuid.UUID` (the record id) | A valid record id **for the target field's object**. |
 | `uuid` | `u` | `uuid.UUID` | A UUID. |
+| `string` with `is_list` | `a[s]` on inputs; on outputs, the code of the mapped array variable | `list[str]` | A `list` or `tuple` of strings. A bare string is written as a one-element list, and `None` as an empty list. |
+| `uuid` with `is_list` | `a[u]` on inputs; on outputs, the code of the mapped array variable (`a[u]`, `a[s]` or `a[e<object_id>]`) | `list[uuid.UUID]` | A `list` or `tuple` of `uuid.UUID` values or UUID strings; `None` is written as an empty list. A bare UUID is wrapped in a list only for an `a[u]` variable and raises for the others, so assign a list. |
 | *typed array* | `a[...]` | `list` of the element type | Multi-value fields. |
 | *untyped list* | `l` | `list` | — |
 | *field option* | `o<object_id,field_id>` | `FieldOption` (see below) | Option id or name. |
 
 The italicised rows are **not** `data_type` values you can write in `config.json` — they are codes
 the platform derives from the field or variable an author maps. Only the nine named values above
-are authorable, and the build rejects anything else.
+are authorable, and the build rejects anything else. The two list rows are declared with
+[`is_list`](#is_list) on a `string` or `uuid` parameter, not with a `data_type` of their own.
 
 Note the near-collision between `employee` and `entity`: `employee` is the bare code `e`, while
 `entity` is the *parameterized* `e<object_id>`. They are distinguished by the angle brackets, not
@@ -734,6 +782,7 @@ for `None` wherever the script needs a value:
 ```python
 channel = inputs.channel                  # required: always mapped
 tag = inputs.connection_secret_tag        # optional: None when unmapped
+labels = inputs.labels or []              # optional list (is_list): None when unmapped
 ```
 
 `getattr(inputs, "name", fallback)` does **not** apply a default — the attribute exists, so it
@@ -1212,9 +1261,10 @@ except psycopg.Error as exc:
     raise ValueError(f"Database error: {exc}")
 ```
 
-**The stringification limitation is real and worth stating in your `action_description`.** Because
-a parameter cannot express a list or a structured value, multi-row results come back as the Python
-`repr` of a list of dicts in a single string output. Downstream steps have to parse that. Prefer
+**The stringification limitation is real and worth stating in your `action_description`.** A
+parameter can carry a flat list of strings or UUIDs (see [`is_list`](#is_list)), but not a row, a
+dict, or a list of anything else, so multi-row results come back as the Python `repr` of a list of
+dicts in a single string output. Downstream steps have to parse that. Prefer
 `return_single_value` mode, or a query that already aggregates to one value, whenever the result
 feeds another step.
 
@@ -1462,6 +1512,98 @@ outputs.log(f"Delivered message {outputs.message_id} to channel {channel_id}.")
 
 ---
 
+## Worked example with a list output
+
+A step that searches an issue tracker declared as the `example_service` service and returns the
+keys of the matching issues as a list of strings. The workflow author maps `issue_keys` to a string
+array variable. `project_keys` is an optional list input: mapped to a string array variable it
+narrows the search to those projects, and mapped to a single string variable it arrives as a
+one-element list.
+
+`src/automationSteps/searchIssues/config.json`:
+
+```json
+{
+  "name": "Search Issues",
+  "api_name": "search_issues",
+  "action_description": "Searches the connected issue tracker and returns the keys of the matching issues as a list. Optionally limit the search to a list of project keys. Returns at most 100 keys.",
+  "runtime": "python 3.13",
+  "inputs": [
+    {
+      "name": "search_text",
+      "label": "Search Text",
+      "data_type": "string",
+      "required": true,
+      "input_source": "variable"
+    },
+    {
+      "name": "project_keys",
+      "label": "Project Keys",
+      "data_type": "string",
+      "is_list": true,
+      "required": false,
+      "input_source": "variable"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "issue_keys",
+      "label": "Issue Keys",
+      "data_type": "string",
+      "is_list": true,
+      "required": false,
+      "input_source": "variable",
+      "conflict_resolution": "overwrite",
+      "create_field_options": false
+    }
+  ]
+}
+```
+
+`src/automationSteps/searchIssues/script.py`:
+
+```python
+# Example Plugin · Agentic Workflow Step · Search Issues
+#
+# Searches the example_service issue tracker through the proxy and writes the matching issue
+# keys to an array variable.
+#
+# project_keys and issue_keys are list parameters (is_list: true). project_keys arrives as a
+# list of str, or None when unmapped; issue_keys is assigned a list of str.
+
+BASE_URL = "/external-integrations/proxy/example_plugin/example_service"
+MAX_RESULTS = 100
+
+project_keys = inputs.project_keys or []
+
+payload = {"text": inputs.search_text, "limit": MAX_RESULTS}
+if project_keys:
+    payload["projects"] = project_keys
+
+resp = kizen.api.post(f"{BASE_URL}/issues/search", json=payload, timeout=20)
+
+if resp.status_code == 503:
+    raise Exception(
+        "Example Plugin error: not_connected. The issue tracker is not connected. "
+        "Reconnect it from the plugin's setup assistant."
+    )
+if not resp.ok:
+    raise Exception(
+        f"Example Plugin error: search_failed. HTTP {resp.status_code} from the proxy: "
+        f"{resp.text[:500]}"
+    )
+
+# The proxy nests the upstream response under "body".
+issues = (resp.json().get("body") or {}).get("issues", [])
+
+# No matches assigns [], which overwrites the array variable with an empty list. Leaving the
+# output as None would write the same empty list.
+outputs.issue_keys = [issue["key"] for issue in issues]
+outputs.log(f"Found {len(issues)} issue(s) in {', '.join(project_keys) or 'all projects'}.")
+```
+
+---
+
 ## Gotchas
 
 - **An unmapped optional input is `None`.** Every declared input is present on `inputs`, so
@@ -1471,6 +1613,10 @@ outputs.log(f"Delivered message {outputs.message_id} to channel {channel_id}.")
   `decimal`, `money`, `text`, `email` and `emails` fail the build with
   [`automation-step/data-type`](#build-time-validation). Use `number` and `string`; files fields
   take `string` and arrive as a list of file objects.
+- **List parameters are `string` or `uuid` only.** `is_list: true` on any other `data_type` fails
+  the build with [`automation-step/list-data-type`](#build-time-validation), and publish rejects
+  it too. A list output left as `None` writes an empty list, which under `overwrite` empties the
+  array variable.
 - **`hint_field_name` prefills with no type check.** A wrong `data_type` looks correct when the
   hint happens to match a field name and only breaks at save time — which is why the same step can
   work when mapped by hand and fail when auto-mapped.
@@ -1519,7 +1665,7 @@ outputs.log(f"Delivered message {outputs.message_id} to channel {channel_id}.")
   config-not-found error. Additive changes are safe; removals and renames are breaking.
 - **Step configs are validated at build time.** The `automation-step/*` rules
   ([Build-time validation](#build-time-validation)) fail `build` and `dev` on a bad `data_type`,
-  `input_source`, `conflict_resolution`, `create_field_options`, `runtime`, an undeclared secret,
+  `is_list`, `input_source`, `conflict_resolution`, `create_field_options`, `runtime`, an undeclared secret,
   an output-only key on an input, `output_target` on an output, or a removed field. What they
   cannot check is whether the type
   you declared matches the field you meant, so still wire a new step into a real workflow and save
