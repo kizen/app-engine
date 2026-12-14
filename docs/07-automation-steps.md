@@ -387,7 +387,7 @@ At run time:
   an existing record of that object, or the write fails with `No entity found for type ... with ID`.
   Each element is written as a string, so `uuid` outputs accept `uuid.UUID` values and UUID strings
   alike. A bare string is also written as a one-element list, but a bare `uuid.UUID` is wrapped
-  only into a `uuid[]` or files variable and raises
+  only into a `uuid[]` variable or a files field and raises
   `Expected list for array type` for any other. Always assign a list.
 - **A list output left as `None` is written as an empty list**, and so is one the script never
   assigns. Under `overwrite` that empties the array variable; under `add_only` it adds nothing and
@@ -617,7 +617,7 @@ directly, but the type codes explain what you receive:
 | `entity` | `e<object_id>` | `uuid.UUID` (the record id) | A valid record id **for the target field's object**. |
 | `uuid` | `u` | `uuid.UUID` | A UUID. |
 | `string` with `is_list` | `a[s]` on inputs; on outputs, the code of the mapped array variable | `list[str]` | A `list` or `tuple` of strings. A bare string is written as a one-element list, and `None` as an empty list. |
-| `uuid` with `is_list` | the code of the mapped source on inputs (`a[u]` from a `uuid[]` variable or static UUID list, `a[s]` from `string[]`); on outputs, the code of the mapped array variable (`a[u]`, `a[s]` or `a[e<object_id>]`) | `list[uuid.UUID]` when mapped from a `uuid[]` variable; `list[str]` from `string[]` | A `list` or `tuple` of `uuid.UUID` values or UUID strings; `None` is written as an empty list. A bare UUID is wrapped in a list only for an `a[u]` or files variable and raises for the others, so assign a list. For an `a[e<object_id>]` variable, each element must be the ID of an existing record of that object. |
+| `uuid` with `is_list` | the code of the mapped source on inputs (`a[u]` from a `uuid[]` variable or static UUID list, `a[s]` from `string[]`); on outputs, the code of the mapped array variable (`a[u]`, `a[s]` or `a[e<object_id>]`) | `list[uuid.UUID]` when mapped from a `uuid[]` variable; `list[str]` from `string[]` | A `list` or `tuple` of `uuid.UUID` values or UUID strings; `None` is written as an empty list. A bare UUID is wrapped in a list only for an `a[u]` variable or a files field and raises for the others, so assign a list. For an `a[e<object_id>]` variable, each element must be the ID of an existing record of that object. |
 | *typed array* | `a[...]` | `list` of the element type | Multi-value fields. |
 | *untyped list* | `l` | `list` | — |
 | *field option* | `o<object_id,field_id>` | `FieldOption` (see below) | Option id or name. |
