@@ -475,7 +475,7 @@ Open Kizen's own native create-record modal and resolve `{canceled, entity}`. `o
 
 ### `this.openLogActivityModal(activityId, record?)`
 
-Open Kizen's native Log Activity modal for an activity and resolve `{canceled, activity}` when it closes. Pass `record` (`{entityId, objectId}`) to pre-link a record; on record detail it defaults to the current record. Signature and availability: [04 — worker runtime API](04-worker-runtime-api.md#thisopenlogactivitymodalactivityid-record).
+Open Kizen's native Log Activity modal for an activity and resolve `{canceled, activity}` when it closes. Pass `record` (`{entityId, objectId}`) to pre-link a record; on record detail it defaults to the current record. Build any activity picker from [`GET /api/activities/loggable`](05-platform-api.md#get-apiactivitiesloggable), which only returns activities the user can log. Signature and availability: [04 — worker runtime API](04-worker-runtime-api.md#thisopenlogactivitymodalactivityid-record).
 
 ### `this.openScheduleActivityModal(activityId?, record?)`
 

@@ -45,6 +45,7 @@
 | `agentic_description` | manifest field | [03](03-manifest-reference.md#agentic_description) |
 | `POST /api/activities` | REST endpoint | [05](05-platform-api.md#post-apiactivities) |
 | `GET /api/activities` | REST endpoint | [05](05-platform-api.md#get-apiactivities) |
+| `GET /api/activities/loggable` | REST endpoint | [05](05-platform-api.md#get-apiactivitiesloggable) |
 | `POST /api/activities/{activity_identifier}/log-activity` | REST endpoint | [05](05-platform-api.md#post-apiactivitiesactivity_identifierlog-activity) |
 | `POST /api/activities/{activity_identifier}/responses` | REST endpoint | [05](05-platform-api.md#post-apiactivitiesactivity_identifierresponses) |
 | `GET /api/activities/logged/{id}` | REST endpoint | [05](05-platform-api.md#get-apiactivitiesloggedid) |
