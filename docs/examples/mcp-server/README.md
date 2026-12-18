@@ -5,7 +5,7 @@ the [Model Context Protocol](https://modelcontextprotocol.io).
 
 ## Why this exists
 
-The reports are large by design — `kitchen_sink.md` alone is ~5,150 lines. Too much to load
+The reports are large by design — `kitchen_sink.md` alone is ~5,400 lines. Too much to load
 wholesale into a context window, but exactly what you want to consult selectively while building.
 This server gives any MCP client targeted retrieval over them, and lets non-Claude tools (which
 can't read files off disk) use the same reports as a shared source of truth.
