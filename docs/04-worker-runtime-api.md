@@ -937,6 +937,10 @@ Opens Kizen's native Log Activity modal for an activity and resolves when it clo
 record is on screen its timeline and data refresh after logging. In record-detail scripts and
 blocks on a record detail page it defaults to the current record, same as logging natively.
 
+To let the user pick the activity, list it from
+[`GET /api/activities/loggable`](05-platform-api.md#get-apiactivitiesloggable), not
+`GET /api/activities`: only the loggable list is filtered by the user's activity access.
+
 Works in record-detail scripts, floating frames, app pages, and blocks. Calendar source scripts
 reject the call. Disabled, deleted, or no-access activities show the user the same toast as the
 native flow, and the call resolves as canceled. On a record detail page with unsaved changes the

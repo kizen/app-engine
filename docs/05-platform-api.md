@@ -783,6 +783,31 @@ Paginated list of activity objects.
 > There is **no `api_name` filter** on this list. To find an activity type by api-name, raise
 > `page_size` (honored up to 1000) and match client-side.
 
+> This list is **not filtered by the user's activity access**: it returns every activity in the
+> business, disabled ones included. To show users the activities they can log, use
+> [`GET /api/activities/loggable`](#get-apiactivitiesloggable).
+
+### `GET /api/activities/loggable`
+
+Paginated list of the activities the signed-in user can log: enabled, and filtered by the user's
+activity access, same as the list in Kizen's native Log Activity menu. Use it to build any
+activity picker that feeds [`this.openLogActivityModal`](04-worker-runtime-api.md#thisopenlogactivitymodalactivityid-record)
+or [`this.openScheduleActivityModal`](04-worker-runtime-api.md#thisopenscheduleactivitymodalactivityid-record).
+
+| Query param | Meaning |
+| --- | --- |
+| `page`, `page_size` | Pagination; `page_size` honored up to 1000 |
+| `search` | Matches activity `name` |
+| `custom_object_id` | Only activities available on that object |
+
+Response: `{count, next, previous, results}`; each result is
+`{id, name, api_name, is_editable, created}`.
+
+```js
+const [data, error] = await this.getWithErrors("/activities/loggable?page_size=100");
+const options = (data?.results ?? []).map(({ id, name }) => ({ label: name, value: id }));
+```
+
 ### `POST /api/activities/scheduled-activity`
 
 Schedules an activity.
