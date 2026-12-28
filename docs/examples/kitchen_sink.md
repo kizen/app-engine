@@ -1,6 +1,6 @@
-# Kitchen Sink v1.0.0
+# Kitchen Sink v1.0.5
 
-Exercises every surface the Kizen plugin engine supports: actions, Python automation steps, floating frames, pages, blocks, toolbar items, data adornments, object settings items, calendar sources, route scripts, views, and both setup assistants.
+Exercises every surface the Kizen app engine supports: actions, Python automation steps, floating frames, pages, blocks, toolbar items, data adornments, object settings items, calendar sources, route scripts, views, and both setup assistants.
 
 Built for two audiences. QA installs it to smoke-test engine changes across every surface, including deliberate failure paths. External developers read it as a working, commented reference for each capability.
 
@@ -11,13 +11,18 @@ Installation requires the developer program entitlement.
 ```json
 {
   "name": "Kitchen Sink",
-  "version": "1.0.0",
+  "version": "1.0.5",
   "published": true,
   "api_name": "kitchen_sink",
   "external_link": "https://developer.kizen.com",
-  "description": "Exercises every surface the Kizen plugin engine supports: actions, Python automation steps, floating frames, pages, blocks, toolbar items, data adornments, object settings items, calendar sources, route scripts, views, and both setup assistants.\n\nBuilt for two audiences. QA installs it to smoke-test engine changes across every surface, including deliberate failure paths. External developers read it as a working, commented reference for each capability.\n\nInstallation requires the developer program entitlement.",
+  "description": "Exercises every surface the Kizen app engine supports: actions, Python automation steps, floating frames, pages, blocks, toolbar items, data adornments, object settings items, calendar sources, route scripts, views, and both setup assistants.\n\nBuilt for two audiences. QA installs it to smoke-test engine changes across every surface, including deliberate failure paths. External developers read it as a working, commented reference for each capability.\n\nInstallation requires the developer program entitlement.",
+  "categories": [
+    "developer_tools"
+  ],
+  "is_beta": false,
+  "support_type": "community",
+  "agentic_description": "Showcases all of the functionality and features of the Kizen app engine.",
   "entry": "src/",
-  "agentic_description": "Kitchen Sink demo automation steps for the plugin engine: a round trip of every supported data_type, a dad joke fetch, a step that always fails, and an api_key secret call.",
   "engine": "1.0.0",
   "release_notes_directory": "releaseNotes/",
   "release_branches": [
@@ -99,7 +104,12 @@ Installation requires the developer program entitlement.
 
 ```
 ├── releaseNotes/
-│   └── 1.0.0.md
+│   ├── 1.0.0.md
+│   ├── 1.0.1.md
+│   ├── 1.0.2.md
+│   ├── 1.0.3.md
+│   ├── 1.0.4.md
+│   └── 1.0.5.md
 ├── src/
 │   ├── actions/
 │   │   ├── dadJokeWriteback/
@@ -154,7 +164,9 @@ Installation requires the developer program entitlement.
 │   │   │   └── styles.css
 │   │   ├── homepageBlock/
 │   │   │   ├── eventScripts/
-│   │   │   │   └── openView.js
+│   │   │   │   ├── logActivity.js
+│   │   │   │   ├── openView.js
+│   │   │   │   └── scheduleActivity.js
 │   │   │   ├── config.json
 │   │   │   ├── script.js
 │   │   │   └── styles.css
@@ -173,6 +185,9 @@ Installation requires the developer program entitlement.
 │   │   │   ├── script.js
 │   │   │   └── styles.css
 │   │   └── recordBlock/
+│   │       ├── eventScripts/
+│   │       │   ├── logActivity.js
+│   │       │   └── scheduleActivity.js
 │   │       ├── config.json
 │   │       ├── script.js
 │   │       └── styles.css
@@ -210,6 +225,8 @@ Installation requires the developer program entitlement.
 │   │       ├── config.json
 │   │       ├── script.js
 │   │       └── styles.css
+│   ├── lib/
+│   │   └── activities.js
 │   ├── objectSettingsItems/
 │   │   └── inspectObject/
 │   │       ├── config.json
@@ -296,12 +313,12 @@ __pycache__/
 ```markdown
 # Kitchen Sink
 
-A Kizen plugin that exercises every surface the plugin engine supports. It serves two
+A Kizen app that exercises every surface the app engine supports. It serves two
 audiences:
 
 - **QA** installs it once and can smoke-test every engine surface, including deliberate
   failure paths.
-- **Plugin developers** can read it as a working, commented reference for each capability.
+- **App developers** can read it as a working, commented reference for each capability.
   Every artifact's comments document the engine contract it relies on — argument shapes,
   return-value rules, and the gotchas that aren't obvious from a first read.
 
@@ -326,14 +343,14 @@ flows through `data-script` attributes — there is no `addEventListener`.
 
 ## Setup
 
-1. **Install** the plugin from the marketplace (requires the developer program entitlement).
+1. **Install** the app from the marketplace (requires the developer program entitlement).
 2. **Secret**: set the `api_key` integration secret. Any value works — it feeds the
    `echo_basic` service and the `secretApiCall` automation step, both of which call
    httptest (hypothesis.sh/api/httptest), which just echoes the resulting Authorization header back.
 3. **Google OAuth**: the `google_user` and `google_business` services declare encrypted
    client credentials. The committed values are placeholders; the OAuth-dependent surfaces
    (authorize flows, calendar source, async selects) only work once real credentials are
-   encrypted for this plugin and published.
+   encrypted for this app and published.
 4. **Setup assistant**: the business setup assistant saves the install config. Its feature
    toggles gate several surfaces (`enableFloatingFrames`, `enableAdornments`,
    `enableObjectSettingsItem`, `enableContextDump`, `enableBlocks`) via `when` conditions,
@@ -388,14 +405,16 @@ Python steps call external APIs directly with `requests` — they have no access
 
 ### Blocks (`src/blocks/`)
 
-Plugin-provided dashlets, one per block type plus a communication demo:
+App-provided dashlets, one per block type plus a communication demo:
 
 - **dashboardBlock** — the fully-specified reference: sizing config, `when` gating, styles,
   and event scripts that repaint in place and log the worker context.
-- **homepageBlock** — opens one of this plugin's views with `showViewInModal` and reads the
-  submitted form values back.
+- **homepageBlock** — opens one of this app's views with `showViewInModal` and reads the
+  submitted form values back. Also opens Kizen's Log Activity and Schedule Activity modals
+  with `openLogActivityModal` and `openScheduleActivityModal`.
 - **chartGroupBlock** — reads install config (`this.config.contextValue`) into its markup.
-- **recordBlock** — minimal config, documenting the packager defaults.
+- **recordBlock** — minimal config, documenting the packager defaults. Its buttons log or
+  schedule an activity for the record on screen.
 - **pingBlock / pongBlock** — cross-block dispatch with
   `this.communicate.runBlockScript()`: place both on the same page and volley between them.
   Also demonstrates `sessionData` for state that survives remounts.
@@ -451,9 +470,9 @@ Entries added to an object's settings menu:
 A routable full-page app page at `/plugins/kitchen_sink/app_page`, also exposed as a
 toolbar entry (`is_toolbar_item`). Demonstrates query args on `this.args`, form and button
 event scripts, and starting a user-level OAuth flow: `eventScripts/authorizeGoogle.js` calls
-`this.authorize()`, which opens the flow in a new tab; the outcome shows on the plugin's
+`this.authorize()`, which opens the flow in a new tab; the outcome shows on the app's
 marketplace Authorization panel. (Page `callback.js` handlers are out of scope for this
-plugin — they belong to iframe-embedded flows that end at `/plugins/callback`.)
+app — they belong to iframe-embedded flows that end at `/plugins/callback`.)
 
 ### Route scripts (`src/routeScripts/`)
 
@@ -535,6 +554,41 @@ This version ships artifacts across all supported surfaces:
 Failure paths are deliberate: the failureModes action, the failOnPurpose automation step, and secretApiCall's retry exhaustion each show how an error surfaces in the UI or run history.
 
 Installation requires the Kizen business to be a member of the developer program.
+
+```
+
+### `releaseNotes/1.0.1.md`
+
+```markdown
+- Fixes a documentation link in the setup assistant
+
+```
+
+### `releaseNotes/1.0.2.md`
+
+```markdown
+- Updated Agentic Workflow step configs to meet the latest packager validation requirements.
+
+```
+
+### `releaseNotes/1.0.3.md`
+
+```markdown
+- The app now appears under its category in the App Marketplace.
+
+```
+
+### `releaseNotes/1.0.4.md`
+
+```markdown
+- The App Marketplace now shows whether the app is supported by Kizen or by the community, and whether it's in beta.
+
+```
+
+### `releaseNotes/1.0.5.md`
+
+```markdown
+- The homepage and record blocks can log and schedule activities with Kizen's own activity modals.
 
 ```
 
@@ -1466,6 +1520,7 @@ return newRecordId;
 #
 # Exercises every `data_type` an automation-step input/output supports (9 in total):
 #     string | boolean | number | date | datetime | phone_number | employee | entity | uuid
+# There is no `email` type: input_email/output_email are `string` params hinted at an email field.
 #
 # For each input the script:
 #   1. reads the value
@@ -1474,10 +1529,10 @@ return newRecordId;
 #   3. writes it straight back out on the matching output, unmodified — chain this step into
 #      itself in a workflow to confirm values survive the round trip byte-for-byte
 #
-# Reading optional inputs: an input the workflow author leaves unmapped is present on `inputs`
-# with the value None, so plain attribute access never raises. The getattr(..., None) reads below
-# are therefore a harmless safeguard; only `input_string` is `required: true`, so only it is read
-# directly.
+# Reading optional inputs: an input the workflow author leaves unmapped is absent from
+# `inputs` entirely — the attribute doesn't exist (it is not None), so plain attribute access
+# raises AttributeError. Use getattr(inputs, name, None) for any input that isn't declared
+# `required: true`. Only `input_string` is required here, so only it is read directly.
 #
 # `input_uuid` is wired with input_source="variable" (the rest use "object_field") to show
 # that hint_field_name works for variables too: the automation builder pre-selects the
@@ -1538,7 +1593,7 @@ outputs.log("All 10 data types round-tripped successfully.")
 
 import requests
 
-# Calling directly, not through the plugin-controlled proxy service
+# Calling directly, not through the app-controlled proxy service
 response = requests.get("https://icanhazdadjoke.com/", headers={"Accept": "text/plain"}, timeout=10)
 
 if response.status_code != 200:
@@ -1887,8 +1942,8 @@ this.runEventScript("logContext", { triggeredBy: "chain", at: Date.now() });
 ```javascript
 // Kitchen Sink App · Block · Dashboard Block · logContext
 //
-// A block worker is a full plugin worker context. `this.location` (the partial window.location
-// every plugin script gets), `this.config` (install config from the setup
+// A block worker is a full app worker context. `this.location` (the partial window.location
+// every app script gets), `this.config` (install config from the setup
 // assistant), and `this.userConfig` (per-user config) are all available here - the same context
 // actions and route scripts receive.
 
@@ -1980,7 +2035,7 @@ this.outputUI(`
 ```javascript
 // Kitchen Sink App · Block · Dashboard Block
 //
-// A block is a plugin-provided dashlet an admin drops onto a Dashboard, Homepage, Chart
+// A block is an app-provided dashlet an admin drops onto a Dashboard, Homepage, Chart
 // Group, or a record page. Which surfaces offer a given
 // block is the `types` array in config.json — this one is `["dashboards"]`, so it only appears
 // in the Dashboard block picker.
@@ -2123,6 +2178,34 @@ this.outputUI(`
 
 ```
 
+### `src/blocks/homepageBlock/eventScripts/logActivity.js`
+
+```javascript
+// Kitchen Sink App · Block · Homepage Block · logActivity
+//
+// openLogActivityModal(activityId, record?) opens Kizen's own Log Activity modal and resolves
+// { canceled, activity } once it closes. A homepage has no record, so the modal opens unlinked;
+// pass { entityId, objectId } as the second argument to link one.
+
+import { pickLoggableActivity } from "../../../lib/activities.js";
+
+const activityId = await pickLoggableActivity();
+
+if (!activityId) {
+  return;
+}
+
+const result = await this.openLogActivityModal(activityId);
+
+if (result.canceled) {
+  this.showToast("Log Activity canceled.", { variant: "alert" });
+  return;
+}
+
+this.console.log("Logged activity:", JSON.stringify(result.activity));
+
+```
+
 ### `src/blocks/homepageBlock/eventScripts/openView.js`
 
 ```javascript
@@ -2170,15 +2253,39 @@ this.showToast("Form submitted — see the console for values.", {
 
 ```
 
+### `src/blocks/homepageBlock/eventScripts/scheduleActivity.js`
+
+```javascript
+// Kitchen Sink App · Block · Homepage Block · scheduleActivity
+//
+// openScheduleActivityModal(activityId?, record?) opens Kizen's own Schedule Activity modal and
+// resolves { canceled, scheduledActivity } once it closes. With no activityId the user picks the
+// activity in the modal. Pass { entityId, objectId } as the second argument to link a record.
+
+const result = await this.openScheduleActivityModal();
+
+if (result.canceled) {
+  this.showToast("Schedule Activity canceled.", { variant: "alert" });
+  return;
+}
+
+this.console.log(
+  "Scheduled activity:",
+  JSON.stringify(result.scheduledActivity),
+);
+
+```
+
 ### `src/blocks/homepageBlock/script.js`
 
 ```javascript
 // Kitchen Sink App · Block · Homepage Block
 //
 // `types: ["homepages"]` scopes this block to the Homepage picker. Its point is to show that a
-// block worker can open one of this plugin's views in a modal with `showViewInModal` - the same
+// block worker can open one of this app's views in a modal with `showViewInModal` - the same
 // primitive toolbar items and actions use - and read the submitted form values back. The launch
-// and result handling live in eventScripts/openView.js.
+// and result handling live in eventScripts/openView.js. It also opens Kizen's own Log Activity and
+// Schedule Activity modals (eventScripts/logActivity.js and scheduleActivity.js).
 
 this.outputUI(`
   <div class="ks-block">
@@ -2187,10 +2294,13 @@ this.outputUI(`
       <span class="ks-block__title">Homepage Block</span>
     </div>
     <p class="ks-block__desc">
-      Opens the <code>formview</code> view in a modal and logs what it returns.
+      Opens the <code>formview</code> view in a modal and logs what it returns, or Kizen's own
+      activity modals.
     </p>
     <div class="ks-block__actions">
       <button class="ks-block__btn" data-script="openView">Open a form modal</button>
+      <button class="ks-block__btn" data-script="logActivity">Log an activity</button>
+      <button class="ks-block__btn" data-script="scheduleActivity">Schedule an activity</button>
     </div>
   </div>
 `);
@@ -2674,13 +2784,67 @@ this.outputUI(`
 
 ```
 
+### `src/blocks/recordBlock/eventScripts/logActivity.js`
+
+```javascript
+// Kitchen Sink App · Block · Record Block · logActivity
+//
+// openLogActivityModal(activityId, record?) opens Kizen's own Log Activity modal and resolves
+// { canceled, activity } once it closes. On a record page the record defaults to the one on
+// screen, so the modal opens with it linked and goes through the page's own flow, including its
+// unsaved-changes prompt.
+
+import { pickLoggableActivity } from "../../../lib/activities.js";
+
+const activityId = await pickLoggableActivity();
+
+if (!activityId) {
+  return;
+}
+
+const result = await this.openLogActivityModal(activityId);
+
+if (result.canceled) {
+  this.showToast("Log Activity canceled.", { variant: "alert" });
+  return;
+}
+
+this.console.log("Logged activity:", JSON.stringify(result.activity));
+
+```
+
+### `src/blocks/recordBlock/eventScripts/scheduleActivity.js`
+
+```javascript
+// Kitchen Sink App · Block · Record Block · scheduleActivity
+//
+// openScheduleActivityModal(activityId?, record?) opens Kizen's own Schedule Activity modal and
+// resolves { canceled, scheduledActivity } once it closes. With no activityId the user picks the
+// activity in the modal. On a record page the record defaults to the one on screen.
+
+const result = await this.openScheduleActivityModal();
+
+if (result.canceled) {
+  this.showToast("Schedule Activity canceled.", { variant: "alert" });
+  return;
+}
+
+this.console.log(
+  "Scheduled activity:",
+  JSON.stringify(result.scheduledActivity),
+);
+
+```
+
 ### `src/blocks/recordBlock/script.js`
 
 ```javascript
 // Kitchen Sink App · Block · Record Block
 //
 // `types: ["records"]` targets the record-detail block surface, one of the four declared block
-// types (homepages · dashboards · charts · records). It packages like any other block.
+// types (homepages · dashboards · charts · records). It packages like any other block. Its buttons
+// open Kizen's own Log Activity and Schedule Activity modals for the record on screen
+// (eventScripts/logActivity.js and scheduleActivity.js).
 
 this.outputUI(`
   <div class="ks-block">
@@ -2692,6 +2856,10 @@ this.outputUI(`
       Minimal config: sizing and <code>when</code> omitted, so the packager applies default grid
       bounds (1–12) and the block is always offered.
     </p>
+    <div class="ks-block__actions">
+      <button class="ks-block__btn" data-script="logActivity">Log an activity</button>
+      <button class="ks-block__btn" data-script="scheduleActivity">Schedule an activity</button>
+    </div>
   </div>
 `);
 
@@ -2752,6 +2920,27 @@ this.outputUI(`
   border-radius: 3px;
 }
 
+.ks-block__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ks-block__btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.ks-block__btn:hover {
+  background: #7dd3fc;
+}
+
 ```
 
 ### `src/calendarSources/demo/calendars.js`
@@ -2765,7 +2954,7 @@ this.outputUI(`
 //   Optional: { description?, default? }  (default pre-selects)
 //
 // Lists every calendar on the google_business service (authorize it first). It's business-level;
-// all users see the same account, and a real plugin usually wants a user-level service. No
+// all users see the same account, and a real app usually wants a user-level service. No
 // nextPageToken paging (fine for a demo).
 
 const [data, errors] = await this.getWithErrors(
@@ -3264,7 +3453,7 @@ this.expand();
 ```javascript
 // Kitchen Sink App · Floating Frame · Script Widget · fetchJoke
 //
-// Same dad_jokes contract this plugin's actions and route scripts use: getServiceUrl() resolves
+// Same dad_jokes contract this app's actions and route scripts use: getServiceUrl() resolves
 // the declared service, and getWithErrors() returns a [data, error] tuple instead of throwing
 
 const describeError = (error) =>
@@ -3411,6 +3600,69 @@ this.outputUI(`
 
 ```
 
+### `src/lib/activities.js`
+
+```javascript
+// Kitchen Sink App · Shared · Activities
+//
+// Imported by the homepage and record blocks' logActivity event scripts. The packager folds this
+// file into each importer at build time, and `this` here is the importing script's worker context.
+
+const describeError = (error) =>
+  typeof error === "string"
+    ? error
+    : (error?.message ?? (error ? JSON.stringify(error) : "unknown error"));
+
+// Lets the user pick one of the activities they can log and resolves its id, or null when they
+// cancel or there is nothing to pick. openLogActivityModal needs an activity id; a real app would
+// usually know it already (from install config, say) instead of asking.
+export const pickLoggableActivity = async () => {
+  const [data, error] = await this.getWithErrors(
+    "/activities/loggable?page_size=100",
+  );
+
+  if (error) {
+    this.showToast(`Could not load activities: ${describeError(error)}`, {
+      variant: "failure",
+      autohide: false,
+    });
+    return null;
+  }
+
+  const activities = data?.results ?? [];
+
+  if (!activities.length) {
+    this.showToast("You have no activities you can log.", { variant: "alert" });
+    return null;
+  }
+
+  const prompt = await this.dynamicPrompt({
+    title: "Log Activity",
+    size: "small",
+    confirmButton: { label: "Continue", variant: "standard", color: "primary" },
+    cancelButton: { label: "Cancel", variant: "text", color: "secondary" },
+    content: [
+      {
+        type: "select",
+        label: "Activity",
+        key: "activity",
+        required: true,
+        placeholder: "Choose an activity",
+        widthPercent: 100,
+        options: activities.map(({ id, name }) => ({ label: name, value: id })),
+      },
+    ],
+  });
+
+  if (prompt.canceled) {
+    return null;
+  }
+
+  return prompt.values.activity.value;
+};
+
+```
+
 ### `src/objectSettingsItems/inspectObject/config.json`
 
 ```json
@@ -3549,7 +3801,7 @@ this.outputUI(`
   <div class="ks-page">
     <header class="ks-hero">
       <h1>Kitchen Sink Page</h1>
-      <p>A routable plugin page rendered with <code>outputUI</code>. The worker has no live DOM, so
+      <p>A routable app page rendered with <code>outputUI</code>. The worker has no live DOM, so
       every button and form below is wired through <code>data-script</code>.</p>
     </header>
 
@@ -3581,7 +3833,7 @@ this.outputUI(`
     <section class="ks-card">
       <h2>OAuth authorize</h2>
       <p class="ks-muted">Opens the Google authorization flow in a new tab. When the flow
-      completes, that tab lands on the plugin's marketplace Authorization panel, which shows the
+      completes, that tab lands on the app's marketplace Authorization panel, which shows the
       result.</p>
       <button type="button" class="ks-btn" data-script="authorizeGoogle">Authorize Google</button>
     </section>
@@ -3820,7 +4072,7 @@ this.showToast(
     {
       "type": "description",
       "key": "assistantIntro",
-      "content": "This assistant demonstrates **every setup-assistant field type**. The values you save here become the plugin's install config: scripts read them as `this.config.<key>`, and artifact configs can gate themselves with `\"when\": \"Boolean({{config.<key>}})\"` conditions. Description fields like this one support **markdown**."
+      "content": "This assistant demonstrates **every setup-assistant field type**. The values you save here become the app's install config: scripts read them as `this.config.<key>`, and artifact configs can gate themselves with `\"when\": \"Boolean({{config.<key>}})\"` conditions. Description fields like this one support **markdown**."
     },
     {
       "type": "container",
@@ -3833,21 +4085,21 @@ this.showToast(
           "label": "Enable Floating Frames",
           "key": "enableFloatingFrames",
           "default": true,
-          "tooltip": "Reserved for the floating-frame surfaces of this plugin."
+          "tooltip": "Reserved for the floating-frame surfaces of this app."
         },
         {
           "type": "boolean",
           "label": "Enable Data Adornments",
           "key": "enableAdornments",
           "default": true,
-          "tooltip": "Reserved for the data-adornment surfaces of this plugin."
+          "tooltip": "Reserved for the data-adornment surfaces of this app."
         },
         {
           "type": "boolean",
           "label": "Enable Object Settings Item",
           "key": "enableObjectSettingsItem",
           "default": true,
-          "tooltip": "Reserved for the object-settings surface of this plugin."
+          "tooltip": "Reserved for the object-settings surface of this app."
         },
         {
           "type": "boolean",
@@ -4019,7 +4271,7 @@ this.showToast(
           "type": "link",
           "key": "demoLink",
           "text": "Kizen Documentation",
-          "href": "https://docs.kizen.com"
+          "href": "https://developer.kizen.com"
         }
       ]
     }
@@ -4557,7 +4809,7 @@ await this.showViewInModal("summaryview", {
 // counterpart to the read-only this.userConfig getter (which reflects the user setup assistant).
 // The bucket is per-user AND per-component, keyed by pluginComponentId under
 // /employee/mine/configs/plugins/{pluginId}. setUserConfig shallow-merges, so you can update one
-// key without clobbering the rest. Both require an installed plugin component.
+// key without clobbering the rest. Both require an installed app component.
 //
 // To make persistence obvious, this bumps a runCount each run and lets you edit a note.
 
@@ -4630,7 +4882,7 @@ this.showToast(
     {
       "type": "description",
       "key": "userAssistantIntro",
-      "content": "Unlike the business setup assistant, each user answers this one for **themselves**. The values are user-scoped: scripts read them as `this.userConfig.<key>`, and one user's answers never affect another's. The `google_user` prerequisite above is the user-level OAuth counterpart to the business-level `google_business` service — each user connects their own Google account. (`required` is false here so setup stays completable before OAuth credentials are configured; a real plugin that can't function without the connection would set it to true.)"
+      "content": "Unlike the business setup assistant, each user answers this one for **themselves**. The values are user-scoped: scripts read them as `this.userConfig.<key>`, and one user's answers never affect another's. The `google_user` prerequisite above is the user-level OAuth counterpart to the business-level `google_business` service — each user connects their own Google account. (`required` is false here so setup stays completable before OAuth credentials are configured; a real app that can't function without the connection would set it to true.)"
     },
     {
       "type": "text",
