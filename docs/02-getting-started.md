@@ -69,9 +69,8 @@ Rules that matter:
 - `src/thumbnail.png` must sit at the first path level under `entry` (a nested
   `src/images/thumbnail.png` is silently ignored). Build succeeds without it; **publish
   fails** without it.
-- `.kizenapp/` holds local CLI state (packaged bundle, credential profile, a Python venv for
-  running steps locally, a local browser profile). The CLI adds it to `.gitignore`
-  automatically — keep it ignored.
+- `.kizenapp/` holds local CLI state (packaged bundle, credential profile, a local browser
+  profile). The CLI adds it to `.gitignore` automatically — keep it ignored.
 
 **Multi-plugin repos:** `kizen.json` may be a top-level JSON *array* of manifest objects,
 each with a unique `api_name` and its own `entry` directory — one repo publishing several
@@ -104,7 +103,7 @@ Global credentials live in `~/.kizenappbuilder`; per-repo state in `.kizenapp/`.
 |---|---|
 | `npx --yes @kizenapps/cli create` | **Interactive — needs a TTY.** Scaffolds a new plugin: `kizen.json` (version `1.0.0`, `entry: "src/"`, `releaseNotes/` wired), `src/`, `releaseNotes/`, a placeholder `src/thumbnail.png`, and `.kizenapp/` + `.copilot-docs/` added to `.gitignore`. A multi-select picker then scaffolds working `hello*` artifact templates for any of seven surfaces — floating frame, block, data adornment, routable page, toolbar item, object settings item, JS action — each a real `config.json` + `script.js` (+ `styles.css`) you rename and edit. It also writes the [Copilot review files](#copilot-code-review). |
 | `npx --yes @kizenapps/cli build` | Validates and packages the repo locally with `@kizenapps/packager` — the same rules CI runs — and writes the packaged result to `.kizenapp/bundle.json` (exactly what would be published). Run it before every push: it catches `manifest/*`, `structure/*`, `imports/*`, `runtime/*`, `automation-step/*` ([step config validation](07-automation-steps.md#build-time-validation)) and `security/*` ([the security rules](06-auth-secrets-services.md#security-rules-the-build-enforces)) errors early. |
-| `npx --yes @kizenapps/cli dev` | Local dev runner: renders your artifacts against the real engine without publishing, so you can exercise blocks, views, frames, prompts, and run Python Agentic Workflow steps locally (it provisions a venv under `.kizenapp/`). |
+| `npx --yes @kizenapps/cli dev` | Local dev runner: renders your artifacts against the real engine without publishing, so you can exercise blocks, views, frames, and prompts. Python Agentic Workflow steps run on Kizen's hosted code runner using your credentials, so you don't need Python installed. |
 | `npx --yes @kizenapps/cli encrypt` | Produces the `{"encrypted": true, "value": "<base64>"}` envelope for a secret value (OAuth `client_secret`, etc.) to paste into `kizen.json`. Defaults to production keys; pass `--stage dev` when targeting dev environments. See [06-auth-secrets-services.md](06-auth-secrets-services.md). |
 | `npx --yes @kizenapps/cli icons` | Prints the platform icon set — the authoritative list of valid `icon` values for toolbar items, adornments, and minimized frame triggers. |
 | `npx --yes @kizenapps/cli report` | Dumps the whole plugin — manifest, file tree, and full source of every file except `kizen.json` (shown separately) and `LICENSE` — into a self-contained reference. Writes **two** files: the `.html` you name with `-o` (a human viewer) and a `.md` sibling with the same basename (what agents read). Defaults to `~/.kizenappbuilder/examples/<api_name>.{html,md}`. `services[].auth_credentials` values are masked to `*****` and `developer_business_id` is dropped; **nothing else is redacted**. Two reports generated this way are committed under [examples/](examples/README.md). |
